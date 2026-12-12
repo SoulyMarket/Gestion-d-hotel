@@ -1,24 +1,23 @@
-using System.Diagnostics;
+using HotelBooking.Core.Services;
 using Microsoft.AspNetCore.Mvc;
-using HotelBooking.Web.Models;
 
 namespace HotelBooking.Web.Controllers;
 
 public class HomeController : Controller
 {
-    public IActionResult Index()
-    {
-        return View();
-    }
+    private readonly RoomTypeService _types;
 
-    public IActionResult Privacy()
-    {
-        return View();
-    }
+    public HomeController(RoomTypeService types) => _types = types;
 
-    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-    public IActionResult Error()
+    [HttpGet("/")]
+    public async Task<IActionResult> Index() => View(await _types.ListAllAsync());
+
+    /// <summary>Page d'erreur conviviale (404, 500...).</summary>
+    [HttpGet("/erreur/{code?}")]
+    public IActionResult Error(int? code)
     {
-        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        ViewData["Code"] = code ?? 500;
+        Response.StatusCode = code ?? 500;
+        return View();
     }
 }

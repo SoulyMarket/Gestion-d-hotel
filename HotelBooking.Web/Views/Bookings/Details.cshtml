@@ -1,0 +1,72 @@
+@model Booking
+@{
+    ViewData["Title"] = "Réservation " + Model.Reference;
+    var fr = new System.Globalization.CultureInfo("fr-FR");
+    var qr = Convert.ToBase64String(VoucherService.GenerateQrPng(Model.Reference));
+    var canCancel = Model.Status is BookingStatus.Pending or BookingStatus.Confirmed && Model.CheckIn > DateOnly.FromDateTime(DateTime.Today);
+}
+
+<div class="container-page py-10">
+    <a href="/mes-reservations" class="inline-flex min-h-11 items-center gap-1.5 font-semibold text-petrol hover:underline">
+        @Icons.Svg("chevron-left", "h-5 w-5") Mes réservations
+    </a>
+
+    <div class="mt-2 flex flex-wrap items-center gap-4">
+        <h1 class="text-4xl font-semibold">Réservation <span class="font-mono text-3xl tracking-wide">@Model.Reference</span></h1>
+        <span class="@Model.Status.BadgeClass()">@Model.Status.ToFrench()</span>
+    </div>
+
+    <div class="mt-8 grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+        <section class="card" aria-labelledby="sejour">
+            <img src="/chambres/@Model.Room!.RoomTypeId/photo" alt="" class="aspect-[16/6] w-full object-cover" />
+            <div class="p-6">
+                <h2 id="sejour" class="text-2xl font-semibold">@Model.Room.RoomType!.Name <span class="font-sans text-base font-normal text-muted">· chambre @Model.Room.Number, étage @Model.Room.Floor</span></h2>
+                <dl class="mt-5 grid gap-5 sm:grid-cols-2">
+                    <div><dt class="text-sm font-semibold text-muted">Arrivée</dt><dd class="font-semibold">@Model.CheckIn.ToString("dddd d MMMM yyyy", fr)</dd><dd class="text-sm text-muted">à partir de 15h00</dd></div>
+                    <div><dt class="text-sm font-semibold text-muted">Départ</dt><dd class="font-semibold">@Model.CheckOut.ToString("dddd d MMMM yyyy", fr)</dd><dd class="text-sm text-muted">avant 11h00</dd></div>
+                    <div><dt class="text-sm font-semibold text-muted">Durée</dt><dd class="font-semibold">@Model.Nights nuit@(Model.Nights > 1 ? "s" : "")</dd></div>
+                    <div><dt class="text-sm font-semibold text-muted">Personnes</dt><dd class="font-semibold">@Model.Guests</dd></div>
+                </dl>
+                @if (!string.IsNullOrWhiteSpace(Model.Notes))
+                {
+                    <p class="mt-5 rounded-xl bg-sand px-4 py-3"><span class="font-semibold">Remarques :</span> @Model.Notes</p>
+                }
+
+                <div class="mt-6 grid gap-2 rounded-xl bg-sand px-5 py-4">
+                    <p class="flex justify-between"><span class="text-muted">Total du séjour</span> <span class="font-semibold">@Model.TotalPrice.Money()</span></p>
+                    <p class="flex justify-between"><span class="text-muted">Déjà réglé</span> <span class="font-semibold">@Model.AmountPaid.Money()</span></p>
+                    <p class="flex justify-between border-t border-sand-dark pt-2 text-lg"><span class="font-semibold">Reste à payer à l'hôtel</span> <span class="font-display text-2xl font-semibold text-petrol">@Model.Balance.Money()</span></p>
+                </div>
+            </div>
+        </section>
+
+        <aside class="grid h-fit gap-6">
+            <section class="card p-6 text-center" aria-labelledby="bon">
+                <h2 id="bon" class="text-xl font-semibold">Votre bon de réservation</h2>
+                <img src="data:image/png;base64,@qr" alt="QR code de la réservation @Model.Reference" class="mx-auto mt-4 h-40 w-40" />
+                <p class="mt-2 text-sm text-muted">À présenter à la réception</p>
+                @if (Model.Status != BookingStatus.Cancelled)
+                {
+                    <a href="/reservations/@Model.Id/bon.pdf" class="btn-primary mt-5 w-full">@Icons.Svg("download", "h-5 w-5") Télécharger le PDF</a>
+                    <form method="post" action="/reservations/@Model.Id/renvoyer-email" class="mt-3">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn-outline w-full">@Icons.Svg("mail", "h-5 w-5") Renvoyer l'e-mail</button>
+                    </form>
+                }
+            </section>
+
+            @if (canCancel)
+            {
+                <section class="card p-6" aria-labelledby="annuler">
+                    <h2 id="annuler" class="text-xl font-semibold">Un imprévu ?</h2>
+                    <p class="mt-1 text-muted">Vous pouvez annuler gratuitement jusqu'à la veille de votre arrivée.</p>
+                    <form method="post" action="/reservations/@Model.Id/annuler" class="mt-4"
+                          x-data x-on:submit="if (!confirm('Annuler cette réservation ?')) $event.preventDefault()">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn-danger w-full">Annuler la réservation</button>
+                    </form>
+                </section>
+            }
+        </aside>
+    </div>
+</div>

@@ -1,0 +1,20 @@
+{
+  "name": "hotelbooking-web",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build:css": "tailwindcss -i ./Styles/site.css -o ./wwwroot/css/site.css --minify",
+    "watch:css": "tailwindcss -i ./Styles/site.css -o ./wwwroot/css/site.css --watch",
+    "vendor": "node scripts/vendor.mjs"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  },
+  "dependencies": {
+    "@fontsource-variable/karla": "^5.3.1",
+    "@fontsource-variable/playfair-display": "^5.3.1",
+    "alpinejs": "^3.17.6",
+    "aos": "^2.3.4"
+  }
+}

@@ -1,0 +1,28 @@
+@model LoginVm
+@{
+    ViewData["Title"] = "Connexion";
+}
+<div class="container-page grid min-h-[60vh] place-items-center py-14">
+    <div class="card w-full max-w-md p-8 shadow-lg" data-aos="fade-up">
+        <h1 class="text-3xl font-semibold">Connexion</h1>
+        <p class="mt-1 text-muted">Retrouvez vos réservations et vos bons PDF.</p>
+
+        <form method="post" class="mt-6 grid gap-5">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="rounded-xl border border-red-300 bg-red-50 px-4 py-3 font-semibold text-red-900" role="alert"></div>
+            <div>
+                <label for="Email" class="label">Adresse e-mail</label>
+                <input id="Email" name="Email" type="email" value="@Model.Email" class="input" autocomplete="email" required />
+                <span asp-validation-for="Email" class="field-error"></span>
+            </div>
+            <div>
+                <label for="Password" class="label">Mot de passe</label>
+                <input id="Password" name="Password" type="password" class="input" autocomplete="current-password" required />
+                <span asp-validation-for="Password" class="field-error"></span>
+            </div>
+            <button type="submit" class="btn-primary w-full">Se connecter</button>
+        </form>
+
+        <p class="mt-6 text-center text-muted">Pas encore de compte ? <a href="/compte/inscription" class="font-semibold text-petrol underline">Créer un compte</a></p>
+    </div>
+</div>

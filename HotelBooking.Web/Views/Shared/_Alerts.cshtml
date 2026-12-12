@@ -1,0 +1,19 @@
+@* Messages envoyés par les contrôleurs via TempData (succès / erreur) *@
+@if (TempData["Success"] is string ok)
+{
+    <div class="container-page pt-6" role="status">
+        <div class="flex items-start gap-3 rounded-xl border border-emerald-300 bg-emerald-50 px-5 py-4 text-emerald-900">
+            @Icons.Svg("check", "mt-0.5 h-5 w-5 shrink-0")
+            <p class="font-semibold">@ok</p>
+        </div>
+    </div>
+}
+@if (TempData["Error"] is string err)
+{
+    <div class="container-page pt-6" role="alert">
+        <div class="flex items-start gap-3 rounded-xl border border-red-300 bg-red-50 px-5 py-4 text-red-900">
+            @Icons.Svg("alert", "mt-0.5 h-5 w-5 shrink-0")
+            <p class="font-semibold">@err</p>
+        </div>
+    </div>
+}

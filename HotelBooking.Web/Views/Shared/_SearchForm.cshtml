@@ -1,0 +1,30 @@
+@* Formulaire de recherche (accueil + liste des chambres). Modèle : critères déjà saisis, peut être vide. *@
+@model RoomSearchVm
+@{
+    var init = new { checkIn = Model.CheckIn?.ToString("yyyy-MM-dd") ?? "", checkOut = Model.CheckOut?.ToString("yyyy-MM-dd") ?? "" };
+}
+<form method="get" action="/chambres" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_0.7fr_auto] lg:items-end"
+      x-data='stayDates(@Json.Serialize(init))'>
+    <div>
+        <label for="s-arrivee" class="label">Arrivée</label>
+        <input id="s-arrivee" name="arrivee" type="date" class="input" required
+               x-model="checkIn" x-bind:min="today" x-on:change="onCheckInChange()" />
+    </div>
+    <div>
+        <label for="s-depart" class="label">Départ</label>
+        <input id="s-depart" name="depart" type="date" class="input" required
+               x-model="checkOut" x-bind:min="minOut" />
+    </div>
+    <div>
+        <label for="s-personnes" class="label">Personnes</label>
+        <select id="s-personnes" name="personnes" class="input">
+            @for (var i = 1; i <= 5; i++)
+            {
+                <option value="@i" selected="@(Model.Guests == i)">@i @(i == 1 ? "personne" : "personnes")</option>
+            }
+        </select>
+    </div>
+    <button type="submit" class="btn-gold w-full sm:col-span-2 lg:col-span-1">
+        @Icons.Svg("search", "h-5 w-5") Rechercher
+    </button>
+</form>

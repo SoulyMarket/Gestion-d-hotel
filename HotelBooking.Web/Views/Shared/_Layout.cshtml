@@ -1,50 +1,121 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="fr">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - HotelBooking.Web</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0E3B4A" />
+    <meta name="description" content="Hôtel Azur : réservez votre chambre en ligne, face à la Méditerranée." />
+    <title>@(ViewData["Title"] is string t && t.Length > 0 ? t + " · " : "")Hôtel Azur</title>
+    <link rel="preload" href="/fonts/playfair-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/karla-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="~/lib/aos.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/HotelBooking.Web.styles.css" asp-append-version="true" />
+    <link rel="icon" href="~/favicon.ico" />
+    <script src="~/js/site.js" defer></script>
+    <script src="~/lib/alpine.min.js" defer></script>
+    <script src="~/lib/aos.js" defer></script>
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">HotelBooking.Web</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
+<body class="flex min-h-screen flex-col">
+    <a href="#contenu" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-petrol">Aller au contenu</a>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - HotelBooking.Web - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    @{
+        var path = Context.Request.Path.Value ?? "/";
+        string Active(string prefix) => (prefix == "/" ? path == "/" : path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            ? "text-petrol after:scale-x-100" : "text-ink/80 hover:text-petrol after:scale-x-0 hover:after:scale-x-100";
+        const string linkBase = "relative px-1 py-2 text-base font-semibold transition after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:origin-left after:bg-gold after:transition-transform after:duration-300";
+    }
+
+    <header class="sticky top-0 z-40 border-b border-sand-dark/80 bg-sand/90 backdrop-blur" x-data="{ open: false }">
+        <div class="container-page flex h-[72px] items-center justify-between gap-6">
+            <a href="/" class="flex items-center gap-2.5" aria-label="Hôtel Azur, accueil">
+                <span class="grid h-10 w-10 place-items-center rounded-full bg-petrol text-gold-light">@Icons.Svg("sun", "h-5 w-5")</span>
+                <span class="font-display text-2xl font-semibold tracking-tight text-petrol">Hôtel Azur</span>
+            </a>
+
+            <nav class="hidden items-center gap-8 md:flex" aria-label="Navigation principale">
+                <a href="/" class="@linkBase @Active("/")">Accueil</a>
+                <a href="/chambres" class="@linkBase @Active("/chambres")">Chambres</a>
+                <a href="/mes-reservations" class="@linkBase @Active("/mes-reservations")">Mes réservations</a>
+            </nav>
+
+            <div class="hidden items-center gap-3 md:flex">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <span class="flex items-center gap-2 text-sm font-semibold text-petrol">@Icons.Svg("user", "h-5 w-5") @User.Identity.Name</span>
+                    <form method="post" action="/compte/deconnexion">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn-outline !min-h-10 !px-4 !py-1.5 text-sm">@Icons.Svg("log-out", "h-4 w-4") Déconnexion</button>
+                    </form>
+                }
+                else
+                {
+                    <a href="/compte/connexion" class="px-3 py-2 text-base font-semibold text-petrol hover:underline">Connexion</a>
+                    <a href="/compte/inscription" class="btn-primary !min-h-10 !px-5 !py-1.5 text-sm">Créer un compte</a>
+                }
+            </div>
+
+            <button type="button" class="grid h-11 w-11 place-items-center rounded-full text-petrol hover:bg-sand-dark md:hidden"
+                    x-on:click="open = !open" x-bind:aria-expanded="open" aria-controls="menu-mobile" aria-label="Ouvrir le menu">
+                <span x-show="!open">@Icons.Svg("menu", "h-6 w-6")</span>
+                <span x-show="open" x-cloak>@Icons.Svg("x", "h-6 w-6")</span>
+            </button>
+        </div>
+
+        <div id="menu-mobile" class="border-t border-sand-dark bg-sand md:hidden" x-show="open" x-cloak x-transition.opacity.duration.150ms>
+            <nav class="container-page flex flex-col py-3" aria-label="Navigation mobile">
+                <a href="/" class="rounded-lg px-2 py-3 text-lg font-semibold hover:bg-sand-dark">Accueil</a>
+                <a href="/chambres" class="rounded-lg px-2 py-3 text-lg font-semibold hover:bg-sand-dark">Chambres</a>
+                <a href="/mes-reservations" class="rounded-lg px-2 py-3 text-lg font-semibold hover:bg-sand-dark">Mes réservations</a>
+                <div class="mt-2 flex flex-col gap-2 border-t border-sand-dark pt-3">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <p class="px-2 text-sm font-semibold text-muted">Connecté : @User.Identity.Name</p>
+                        <form method="post" action="/compte/deconnexion">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn-outline w-full">Déconnexion</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a href="/compte/connexion" class="btn-outline">Connexion</a>
+                        <a href="/compte/inscription" class="btn-primary">Créer un compte</a>
+                    }
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main id="contenu" class="flex-1">
+        @await Html.PartialAsync("_Alerts")
+        @RenderBody()
+    </main>
+
+    <footer class="mt-24 bg-petrol-deep text-white/80">
+        <div class="container-page grid gap-10 py-14 md:grid-cols-3">
+            <div>
+                <p class="font-display text-2xl font-semibold text-white">Hôtel Azur</p>
+                <p class="mt-3 max-w-xs text-base">Un hôtel de charme face à la mer. Réservez en quelques clics, annulez simplement.</p>
+            </div>
+            <div>
+                <p class="eyebrow !text-gold-light">Nous trouver</p>
+                <ul class="mt-4 space-y-2.5 text-base">
+                    <li class="flex items-start gap-2.5">@Icons.Svg("map-pin", "mt-1 h-5 w-5 shrink-0 text-gold-light") 12 avenue de la Corniche, 06000 Nice</li>
+                    <li class="flex items-center gap-2.5">@Icons.Svg("phone", "h-5 w-5 shrink-0 text-gold-light") +33 4 93 00 00 00</li>
+                    <li class="flex items-center gap-2.5">@Icons.Svg("mail", "h-5 w-5 shrink-0 text-gold-light") contact@hotel-azur.example</li>
+                </ul>
+            </div>
+            <div>
+                <p class="eyebrow !text-gold-light">Liens utiles</p>
+                <ul class="mt-4 space-y-2.5 text-base">
+                    <li><a class="hover:text-white hover:underline" href="/chambres">Voir les chambres</a></li>
+                    <li><a class="hover:text-white hover:underline" href="/mes-reservations">Mes réservations</a></li>
+                    <li><a class="hover:text-white hover:underline" href="/compte/connexion">Espace client</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="border-t border-white/10 py-5 text-center text-sm text-white/70">
+            © @DateTime.Now.Year Hôtel Azur · Projet scolaire · Photographies : Unsplash
         </div>
     </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-    @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

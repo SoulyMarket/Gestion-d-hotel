@@ -1,0 +1,100 @@
+@model RoomDetailsVm
+@{
+    var t = Model.Type;
+    ViewData["Title"] = t.Name;
+    var s = Model.Search;
+    var init = new
+    {
+        checkIn = s.CheckIn?.ToString("yyyy-MM-dd") ?? "",
+        checkOut = s.CheckOut?.ToString("yyyy-MM-dd") ?? "",
+        price = t.PricePerNight
+    };
+}
+
+<div class="container-page py-8">
+    <a href="/chambres?arrivee=@s.CheckIn?.ToString("yyyy-MM-dd")&depart=@s.CheckOut?.ToString("yyyy-MM-dd")&personnes=@s.Guests"
+       class="inline-flex min-h-11 items-center gap-1.5 font-semibold text-petrol hover:underline">
+        @Icons.Svg("chevron-left", "h-5 w-5") Retour aux chambres
+    </a>
+
+    <div class="mt-4 grid gap-10 lg:grid-cols-[1.5fr_1fr]">
+        <div>
+            <div class="overflow-hidden rounded-3xl" data-aos="fade-up">
+                <img src="/chambres/@t.Id/photo" alt="Photo de la @t.Name" class="aspect-[16/10] w-full object-cover" />
+            </div>
+
+            <h1 class="mt-8 text-4xl font-semibold sm:text-5xl">@t.Name</h1>
+            <p class="mt-3 flex items-center gap-2 text-muted">@Icons.Svg("users", "h-5 w-5") Jusqu'à @t.Capacity personnes</p>
+            <p class="mt-6 text-lg leading-relaxed">@t.Description</p>
+
+            @if (t.AmenityList.Any())
+            {
+                <h2 class="mt-10 text-2xl font-semibold">Équipements</h2>
+                <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+                    @foreach (var a in t.AmenityList)
+                    {
+                        <li class="flex items-center gap-3">
+                            <span class="grid h-8 w-8 place-items-center rounded-full bg-petrol/10 text-petrol">@Icons.Svg("check", "h-4 w-4")</span>
+                            @a
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+
+        @* Carte de réservation : prix et nombre de nuits recalculés en direct (Alpine) *@
+        <aside>
+            <form method="get" action="/reservations/nouvelle" class="card sticky top-24 p-6 shadow-lg"
+                  x-data='stayDates(@Json.Serialize(init))'>
+                <p class="text-muted">À partir de</p>
+                <p class="font-display text-4xl font-semibold text-petrol">@t.PricePerNight.MoneyShort() <span class="font-sans text-base font-normal text-muted">/ nuit</span></p>
+
+                @if (Model.Error != null)
+                {
+                    <p class="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-900" role="alert">@Model.Error</p>
+                }
+
+                <input type="hidden" name="type" value="@t.Id" />
+                <div class="mt-5 grid gap-4">
+                    <div>
+                        <label for="d-arrivee" class="label">Arrivée</label>
+                        <input id="d-arrivee" name="arrivee" type="date" class="input" required x-model="checkIn" x-bind:min="today" x-on:change="onCheckInChange()" />
+                    </div>
+                    <div>
+                        <label for="d-depart" class="label">Départ</label>
+                        <input id="d-depart" name="depart" type="date" class="input" required x-model="checkOut" x-bind:min="minOut" />
+                    </div>
+                    <div>
+                        <label for="d-personnes" class="label">Personnes</label>
+                        <select id="d-personnes" name="personnes" class="input">
+                            @for (var i = 1; i <= t.Capacity; i++)
+                            {
+                                <option value="@i" selected="@(Math.Min(s.Guests, t.Capacity) == i)">@i @(i == 1 ? "personne" : "personnes")</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mt-5 rounded-xl bg-sand px-4 py-3" x-show="nights > 0" x-cloak aria-live="polite">
+                    <p class="flex justify-between text-muted"><span>Durée</span> <span class="font-semibold text-ink" x-text="nights + (nights > 1 ? ' nuits' : ' nuit')"></span></p>
+                    <p class="mt-1 flex justify-between text-lg"><span class="font-semibold">Total</span> <span class="font-display text-2xl font-semibold text-petrol" x-text="total"></span></p>
+                </div>
+
+                @if (Model.Available.HasValue)
+                {
+                    if (Model.Available == 0)
+                    {
+                        <p class="mt-4 badge-cancelled">Complet pour ces dates</p>
+                    }
+                    else
+                    {
+                        <p class="mt-4 badge-confirmed">@Model.Available chambre@(Model.Available > 1 ? "s" : "") libre@(Model.Available > 1 ? "s" : "") pour ces dates</p>
+                    }
+                }
+
+                <button type="submit" class="btn-primary mt-5 w-full">Réserver @Icons.Svg("arrow-right", "h-5 w-5")</button>
+                <p class="mt-3 text-center text-sm text-muted">Annulation gratuite avant l'arrivée</p>
+            </form>
+        </aside>
+    </div>
+</div>

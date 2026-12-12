@@ -1,0 +1,72 @@
+@model RoomListVm
+@{
+    ViewData["Title"] = "Nos chambres";
+    var s = Model.Search;
+    var init = new { checkIn = s.CheckIn?.ToString("yyyy-MM-dd") ?? "", checkOut = s.CheckOut?.ToString("yyyy-MM-dd") ?? "" };
+}
+
+<section class="bg-petrol text-white">
+    <div class="container-page py-14">
+        <p class="eyebrow !text-gold-light">Hébergement</p>
+        <h1 class="mt-2 text-4xl font-semibold !text-white sm:text-5xl">Nos chambres</h1>
+        <p class="mt-3 max-w-xl text-white/85">Choisissez vos dates pour voir les chambres réellement disponibles et le prix de votre séjour.</p>
+    </div>
+</section>
+
+<div class="container-page py-10">
+    @* Les filtres rechargent la liste avec fetch (Alpine) ; sans JavaScript, le bouton "Filtrer" envoie le formulaire. *@
+    <form id="filtres" method="get" action="/chambres" class="rounded-2xl border border-sand-dark bg-white p-5 shadow-sm"
+          x-data="roomFilters"
+          x-on:submit.prevent="refresh($el)" x-on:change="refresh($el)">
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5 lg:items-end" x-data='stayDates(@Json.Serialize(init))'>
+            <div>
+                <label for="f-arrivee" class="label">Arrivée</label>
+                <input id="f-arrivee" name="arrivee" type="date" class="input" x-model="checkIn" x-bind:min="today" x-on:change="onCheckInChange()" />
+            </div>
+            <div>
+                <label for="f-depart" class="label">Départ</label>
+                <input id="f-depart" name="depart" type="date" class="input" x-model="checkOut" x-bind:min="minOut" />
+            </div>
+            <div>
+                <label for="f-personnes" class="label">Personnes</label>
+                <select id="f-personnes" name="personnes" class="input">
+                    @for (var i = 1; i <= 5; i++)
+                    {
+                        <option value="@i" selected="@(s.Guests == i)">@i @(i == 1 ? "personne" : "personnes")</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label for="f-type" class="label">Type de chambre</label>
+                <select id="f-type" name="type" class="input">
+                    <option value="">Tous les types</option>
+                    @foreach (var t in Model.AllTypes)
+                    {
+                        <option value="@t.Id" selected="@(s.TypeId == t.Id)">@t.Name</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label for="f-tri" class="label">Trier par</label>
+                <select id="f-tri" name="tri" class="input">
+                    <option value="prix" selected="@(s.Sort != "prix-desc")">Prix croissant</option>
+                    <option value="prix-desc" selected="@(s.Sort == "prix-desc")">Prix décroissant</option>
+                </select>
+            </div>
+        </div>
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <label class="flex min-h-11 cursor-pointer items-center gap-2.5 text-base">
+                <input type="checkbox" name="complets" value="true" checked="@s.ShowSoldOut" class="h-5 w-5 rounded border-sand-dark accent-petrol" />
+                Afficher aussi les chambres complètes
+            </label>
+            <div class="flex items-center gap-3">
+                <span class="text-sm text-muted" x-show="loading" x-cloak role="status">Chargement…</span>
+                <button type="submit" class="btn-primary">@Icons.Svg("search", "h-5 w-5") Filtrer</button>
+            </div>
+        </div>
+    </form>
+
+    <div id="room-results" class="mt-8" aria-live="polite">
+        @await Html.PartialAsync("_RoomCards", Model)
+    </div>
+</div>

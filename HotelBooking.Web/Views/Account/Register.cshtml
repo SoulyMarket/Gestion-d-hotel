@@ -1,0 +1,46 @@
+@model RegisterVm
+@{
+    ViewData["Title"] = "Créer un compte";
+}
+<div class="container-page grid min-h-[60vh] place-items-center py-14">
+    <div class="card w-full max-w-lg p-8 shadow-lg" data-aos="fade-up">
+        <h1 class="text-3xl font-semibold">Créer un compte</h1>
+        <p class="mt-1 text-muted">Quelques secondes pour réserver et suivre vos séjours.</p>
+
+        <form method="post" class="mt-6 grid gap-5">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="rounded-xl border border-red-300 bg-red-50 px-4 py-3 font-semibold text-red-900" role="alert"></div>
+            <div>
+                <label for="FullName" class="label">Nom complet</label>
+                <input id="FullName" name="FullName" value="@Model.FullName" class="input" autocomplete="name" required />
+                <span asp-validation-for="FullName" class="field-error"></span>
+            </div>
+            <div>
+                <label for="Email" class="label">Adresse e-mail</label>
+                <input id="Email" name="Email" type="email" value="@Model.Email" class="input" autocomplete="email" required />
+                <span asp-validation-for="Email" class="field-error"></span>
+            </div>
+            <div>
+                <label for="Phone" class="label">Téléphone (facultatif)</label>
+                <input id="Phone" name="Phone" type="tel" value="@Model.Phone" class="input" autocomplete="tel" />
+                <span asp-validation-for="Phone" class="field-error"></span>
+            </div>
+            <div class="grid gap-5 sm:grid-cols-2">
+                <div>
+                    <label for="Password" class="label">Mot de passe</label>
+                    <input id="Password" name="Password" type="password" class="input" autocomplete="new-password" minlength="8" required aria-describedby="aide-mdp" />
+                    <span asp-validation-for="Password" class="field-error"></span>
+                </div>
+                <div>
+                    <label for="ConfirmPassword" class="label">Confirmation</label>
+                    <input id="ConfirmPassword" name="ConfirmPassword" type="password" class="input" autocomplete="new-password" required />
+                    <span asp-validation-for="ConfirmPassword" class="field-error"></span>
+                </div>
+            </div>
+            <p id="aide-mdp" class="-mt-2 text-sm text-muted">8 caractères minimum.</p>
+            <button type="submit" class="btn-primary w-full">Créer mon compte</button>
+        </form>
+
+        <p class="mt-6 text-center text-muted">Déjà inscrit ? <a href="/compte/connexion" class="font-semibold text-petrol underline">Se connecter</a></p>
+    </div>
+</div>

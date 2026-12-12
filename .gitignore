@@ -488,7 +488,6 @@ skills-lock.json
 .env
 appsettings.Local.json
 node_modules/
-HotelBooking.Web/wwwroot/css/site.css
 *.user
 logs/
 *.log

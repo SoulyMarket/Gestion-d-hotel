@@ -1,0 +1,81 @@
+@model BookingFormVm
+@{
+    ViewData["Title"] = "Confirmer la réservation";
+    var t = Model.Type!;
+    var fr = new System.Globalization.CultureInfo("fr-FR");
+}
+
+<div class="container-page py-10">
+    <a href="/chambres/@t.Id?arrivee=@Model.CheckIn.ToString("yyyy-MM-dd")&depart=@Model.CheckOut.ToString("yyyy-MM-dd")&personnes=@Model.Guests"
+       class="inline-flex min-h-11 items-center gap-1.5 font-semibold text-petrol hover:underline">
+        @Icons.Svg("chevron-left", "h-5 w-5") Modifier ma recherche
+    </a>
+    <h1 class="mt-2 text-4xl font-semibold">Confirmer votre réservation</h1>
+
+    <div class="mt-8 grid gap-8 lg:grid-cols-[1.2fr_1fr]">
+        @* Récapitulatif *@
+        <section class="card" aria-labelledby="recap">
+            <img src="/chambres/@t.Id/photo" alt="" class="aspect-[16/7] w-full object-cover" />
+            <div class="p-6">
+                <h2 id="recap" class="text-2xl font-semibold">@t.Name</h2>
+                <dl class="mt-5 grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <dt class="text-sm font-semibold text-muted">Arrivée</dt>
+                        <dd class="mt-0.5 font-semibold">@Model.CheckIn.ToString("dddd d MMMM yyyy", fr)</dd>
+                        <dd class="text-sm text-muted">à partir de 15h00</dd>
+                    </div>
+                    <div>
+                        <dt class="text-sm font-semibold text-muted">Départ</dt>
+                        <dd class="mt-0.5 font-semibold">@Model.CheckOut.ToString("dddd d MMMM yyyy", fr)</dd>
+                        <dd class="text-sm text-muted">avant 11h00</dd>
+                    </div>
+                    <div>
+                        <dt class="text-sm font-semibold text-muted">Durée</dt>
+                        <dd class="mt-0.5 font-semibold">@Model.Nights nuit@(Model.Nights > 1 ? "s" : "")</dd>
+                    </div>
+                    <div>
+                        <dt class="text-sm font-semibold text-muted">Tarif</dt>
+                        <dd class="mt-0.5 font-semibold">@t.PricePerNight.Money() / nuit</dd>
+                    </div>
+                </dl>
+                <div class="mt-6 flex items-center justify-between rounded-xl bg-sand px-5 py-4">
+                    <span class="text-lg font-semibold">Total du séjour</span>
+                    <span class="font-display text-3xl font-semibold text-petrol">@Model.Total.Money()</span>
+                </div>
+                <p class="mt-3 text-sm text-muted">Le règlement s'effectue à l'hôtel. Aucun paiement n'est demandé en ligne.</p>
+            </div>
+        </section>
+
+        @* Formulaire *@
+        <section class="card h-fit p-6" aria-labelledby="form-titre">
+            <h2 id="form-titre" class="text-2xl font-semibold">Vos informations</h2>
+            <p class="mt-1 text-muted">Réservation au nom de <strong>@User.Identity?.Name</strong>.</p>
+
+            <form method="post" action="/reservations/nouvelle" class="mt-5 grid gap-5">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="RoomTypeId" value="@Model.RoomTypeId" />
+                <input type="hidden" name="CheckIn" value="@Model.CheckIn.ToString("yyyy-MM-dd")" />
+                <input type="hidden" name="CheckOut" value="@Model.CheckOut.ToString("yyyy-MM-dd")" />
+
+                <div asp-validation-summary="ModelOnly" class="rounded-xl border border-red-300 bg-red-50 px-4 py-3 font-semibold text-red-900" role="alert"></div>
+
+                <div>
+                    <label for="Guests" class="label">Nombre de personnes</label>
+                    <select id="Guests" name="Guests" class="input">
+                        @for (var i = 1; i <= t.Capacity; i++)
+                        {
+                            <option value="@i" selected="@(Model.Guests == i)">@i @(i == 1 ? "personne" : "personnes")</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Guests" class="field-error"></span>
+                </div>
+                <div>
+                    <label for="Notes" class="label">Remarques (facultatif)</label>
+                    <textarea id="Notes" name="Notes" rows="3" maxlength="500" class="input" placeholder="Heure d'arrivée, lit bébé, étage élevé…">@Model.Notes</textarea>
+                    <span asp-validation-for="Notes" class="field-error"></span>
+                </div>
+                <button type="submit" class="btn-primary w-full">@Icons.Svg("check", "h-5 w-5") Confirmer la réservation</button>
+            </form>
+        </section>
+    </div>
+</div>

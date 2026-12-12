@@ -1,0 +1,76 @@
+@* Cartes des types de chambre : rendues dans la page ET renvoyées seules à l'appel fetch (filtres) *@
+@model RoomListVm
+@{
+    var s = Model.Search;
+    string? In = s.CheckIn?.ToString("yyyy-MM-dd");
+    string? Out = s.CheckOut?.ToString("yyyy-MM-dd");
+}
+
+@if (Model.Error != null)
+{
+    <div class="mb-6 flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 px-5 py-4 text-amber-900" role="alert">
+        @Icons.Svg("alert", "mt-0.5 h-5 w-5 shrink-0")
+        <p class="font-semibold">@Model.Error</p>
+    </div>
+}
+
+@if (!Model.Cards.Any())
+{
+    <div class="rounded-2xl border border-dashed border-sand-dark bg-white/60 px-6 py-16 text-center">
+        <span class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-sand-dark text-petrol">@Icons.Svg("bed", "h-7 w-7")</span>
+        <h2 class="mt-5 text-2xl font-semibold">Aucune chambre ne correspond</h2>
+        <p class="mx-auto mt-2 max-w-md text-muted">Essayez d'autres dates, un autre nombre de personnes, ou affichez aussi les chambres complètes.</p>
+    </div>
+}
+else
+{
+    <p class="mb-5 text-muted" aria-live="polite">@Model.Cards.Count type@(Model.Cards.Count > 1 ? "s" : "") de chambre@(s.HasDates && Model.Error == null ? $" pour {s.Nights} nuit{(s.Nights > 1 ? "s" : "")}" : "")</p>
+    <div class="grid gap-7 md:grid-cols-2">
+        @foreach (var c in Model.Cards)
+        {
+            var t = c.Type;
+            var soldOut = c.Available == 0;
+            <article class="card card-hover group grid sm:grid-cols-[2fr_3fr] @(soldOut ? "opacity-70" : "")">
+                <a href="/chambres/@t.Id?arrivee=@In&depart=@Out&personnes=@s.Guests" class="block aspect-[4/3] overflow-hidden sm:aspect-auto" tabindex="-1" aria-hidden="true">
+                    <img src="/chambres/@t.Id/photo" alt="" loading="lazy" class="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+                </a>
+                <div class="flex flex-col p-5">
+                    <h2 class="text-2xl font-semibold">
+                        <a href="/chambres/@t.Id?arrivee=@In&depart=@Out&personnes=@s.Guests" class="hover:underline">@t.Name</a>
+                    </h2>
+                    <p class="mt-1 flex items-center gap-1.5 text-sm text-muted">@Icons.Svg("users", "h-4 w-4") Jusqu'à @t.Capacity personnes</p>
+                    <p class="mt-3 line-clamp-2 text-muted">@t.Description</p>
+
+                    <div class="mt-auto flex flex-wrap items-end justify-between gap-3 pt-5">
+                        <div>
+                            @if (c.Total.HasValue)
+                            {
+                                <p class="font-display text-2xl font-semibold text-petrol">@c.Total.Value.MoneyShort() <span class="font-sans text-sm font-normal text-muted">au total</span></p>
+                                <p class="text-sm text-muted">@t.PricePerNight.MoneyShort() / nuit</p>
+                            }
+                            else
+                            {
+                                <p class="text-sm text-muted">À partir de</p>
+                                <p class="font-display text-2xl font-semibold text-petrol">@t.PricePerNight.MoneyShort() <span class="font-sans text-sm font-normal text-muted">/ nuit</span></p>
+                            }
+                        </div>
+                        <div class="text-right">
+                            @if (c.Available.HasValue)
+                            {
+                                if (soldOut)
+                                {
+                                    <p class="badge-cancelled mb-2">Complet</p>
+                                }
+                                else
+                                {
+                                    <p class="badge-confirmed mb-2">@c.Available chambre@(c.Available > 1 ? "s" : "") libre@(c.Available > 1 ? "s" : "")</p>
+                                }
+                            }
+                            <a href="/chambres/@t.Id?arrivee=@In&depart=@Out&personnes=@s.Guests" class="btn-primary !min-h-10 !px-5 !py-1.5 text-sm">Voir la chambre</a>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        }
+    </div>
+}

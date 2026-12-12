@@ -1,0 +1,12 @@
+@{
+    var code = (int)(ViewData["Code"] ?? 500);
+    ViewData["Title"] = code == 404 ? "Page introuvable" : "Erreur";
+}
+<section class="container-page py-28 text-center">
+    <p class="eyebrow">Erreur @code</p>
+    <h1 class="mt-3 text-5xl font-semibold">@(code == 404 ? "Page introuvable" : "Une erreur est survenue")</h1>
+    <p class="mx-auto mt-5 max-w-md text-muted">
+        @(code == 404 ? "La page que vous cherchez n'existe pas ou a été déplacée." : "Désolé, quelque chose s'est mal passé. Réessayez dans un instant.")
+    </p>
+    <a href="/" class="btn-primary mt-8">Retour à l'accueil</a>
+</section>

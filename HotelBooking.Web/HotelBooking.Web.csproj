@@ -4,6 +4,24 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Même identifiant de secrets que les autres projets : un seul "dotnet user-secrets set" suffit -->
+    <UserSecretsId>eccef122-856e-4b9a-9dfc-27be46741595</UserSecretsId>
   </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HotelBooking.Core\HotelBooking.Core.csproj" />
+    <PackageReference Include="Serilog.AspNetCore" Version="10.*" />
+  </ItemGroup>
+
+  <!-- Compile le CSS Tailwind avant la compilation si Node est installé (sinon on garde le CSS déjà généré) -->
+  <Target Name="BuildTailwind" BeforeTargets="Build" Condition="Exists('node_modules') And '$(SkipTailwind)' != 'true'">
+    <Exec Command="npm run build:css" ContinueOnError="true" />
+  </Target>
+
+  <ItemGroup>
+    <Content Remove="node_modules\**" />
+    <Content Remove="package*.json" />
+    <None Include="package.json" />
+  </ItemGroup>
 
 </Project>

@@ -1,0 +1,94 @@
+@model MyBookingsVm
+@{
+    ViewData["Title"] = "Mes réservations";
+    var fr = new System.Globalization.CultureInfo("fr-FR");
+    var hasFilter = !string.IsNullOrWhiteSpace(Model.Search) || Model.Status.HasValue || Model.Period != "";
+}
+
+<section class="bg-petrol text-white">
+    <div class="container-page py-12">
+        <p class="eyebrow !text-gold-light">Espace client</p>
+        <h1 class="mt-2 text-4xl font-semibold !text-white">Mes réservations</h1>
+    </div>
+</section>
+
+<div class="container-page py-10">
+    <form method="get" action="/mes-reservations" class="card grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_auto] lg:items-end">
+        <div>
+            <label for="q" class="label">Rechercher</label>
+            <input id="q" name="q" type="search" value="@Model.Search" class="input" placeholder="Référence, numéro de chambre…" />
+        </div>
+        <div>
+            <label for="statut" class="label">Statut</label>
+            <select id="statut" name="statut" class="input">
+                <option value="">Tous</option>
+                @foreach (var st in Enum.GetValues<BookingStatus>())
+                {
+                    <option value="@st" selected="@(Model.Status == st)">@st.ToFrench()</option>
+                }
+            </select>
+        </div>
+        <div>
+            <label for="periode" class="label">Période</label>
+            <select id="periode" name="periode" class="input">
+                <option value="" selected="@(Model.Period == "")">Toutes</option>
+                <option value="avenir" selected="@(Model.Period == "avenir")">À venir</option>
+                <option value="passees" selected="@(Model.Period == "passees")">Passées</option>
+            </select>
+        </div>
+        <div>
+            <label for="tri" class="label">Trier par</label>
+            <select id="tri" name="tri" class="input">
+                <option value="arrivee-desc" selected="@(Model.Sort == "arrivee-desc")">Arrivée (récentes)</option>
+                <option value="arrivee-asc" selected="@(Model.Sort == "arrivee-asc")">Arrivée (anciennes)</option>
+                <option value="prix-desc" selected="@(Model.Sort == "prix-desc")">Prix décroissant</option>
+                <option value="prix-asc" selected="@(Model.Sort == "prix-asc")">Prix croissant</option>
+            </select>
+        </div>
+        <button type="submit" class="btn-primary">@Icons.Svg("search", "h-5 w-5") Filtrer</button>
+    </form>
+
+    @if (!Model.Result.Items.Any())
+    {
+        <div class="mt-8 rounded-2xl border border-dashed border-sand-dark bg-white/60 px-6 py-16 text-center">
+            <span class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-sand-dark text-petrol">@Icons.Svg("calendar", "h-7 w-7")</span>
+            <h2 class="mt-5 text-2xl font-semibold">@(hasFilter ? "Aucun résultat" : "Aucune réservation pour le moment")</h2>
+            <p class="mx-auto mt-2 max-w-md text-muted">@(hasFilter ? "Modifiez vos filtres pour voir d'autres réservations." : "Choisissez vos dates et réservez votre première chambre.")</p>
+            <a href="@(hasFilter ? "/mes-reservations" : "/chambres")" class="btn-primary mt-6">@(hasFilter ? "Réinitialiser les filtres" : "Voir les chambres")</a>
+        </div>
+    }
+    else
+    {
+        <p class="mt-6 text-muted" aria-live="polite">@Model.Result.Total réservation@(Model.Result.Total > 1 ? "s" : "")</p>
+        <ul class="mt-3 grid gap-5">
+            @foreach (var b in Model.Result.Items)
+            {
+                <li class="card card-hover p-5 sm:p-6">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                            <p class="font-mono text-sm font-semibold tracking-wide text-muted">@b.Reference</p>
+                            <h2 class="mt-1 text-2xl font-semibold">@b.Room!.RoomType!.Name <span class="font-sans text-base font-normal text-muted">· chambre @b.Room.Number</span></h2>
+                        </div>
+                        <span class="@b.Status.BadgeClass()">@b.Status.ToFrench()</span>
+                    </div>
+
+                    <div class="mt-4 flex flex-wrap items-center gap-x-8 gap-y-2 text-base">
+                        <p class="flex items-center gap-2">@Icons.Svg("calendar", "h-5 w-5 text-gold-dark") @b.CheckIn.ToString("d MMM yyyy", fr) → @b.CheckOut.ToString("d MMM yyyy", fr) <span class="text-muted">(@b.Nights nuit@(b.Nights > 1 ? "s" : ""))</span></p>
+                        <p class="flex items-center gap-2">@Icons.Svg("users", "h-5 w-5 text-gold-dark") @b.Guests pers.</p>
+                        <p class="font-display text-xl font-semibold text-petrol">@b.TotalPrice.Money()</p>
+                    </div>
+
+                    <div class="mt-5 flex flex-wrap gap-3">
+                        <a href="/reservations/@b.Id" class="btn-primary !min-h-10 !px-5 !py-1.5 text-sm">Voir le détail</a>
+                        @if (b.Status != BookingStatus.Cancelled)
+                        {
+                            <a href="/reservations/@b.Id/bon.pdf" class="btn-outline !min-h-10 !px-5 !py-1.5 text-sm">@Icons.Svg("download", "h-4 w-4") Télécharger le bon (PDF)</a>
+                        }
+                    </div>
+                </li>
+            }
+        </ul>
+
+        @await Html.PartialAsync("_Pager", (Model.Result.Page, Model.Result.TotalPages))
+    }
+</div>
