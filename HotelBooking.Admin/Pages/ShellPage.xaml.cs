@@ -32,6 +32,9 @@ public sealed partial class ShellPage : Page
         // Chaque entrée du menu = un type de page (+ un paramètre pour réutiliser la même page)
         (Type Page, object? Parameter)? target = (item.Tag as string) switch
         {
+            "bookings" => (typeof(BookingsPage), null),
+            "rooms" => (typeof(RoomsPage), null),
+            "roomtypes" => (typeof(RoomTypesPage), null),
             "clients" => (typeof(UsersPage), "clients"),
             "staff" => (typeof(UsersPage), "staff"),
             _ => null

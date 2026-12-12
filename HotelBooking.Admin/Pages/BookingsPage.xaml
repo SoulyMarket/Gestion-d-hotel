@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="HotelBooking_Admin.Pages.BookingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="using:HotelBooking.Core.Models"
+    xmlns:fmt="using:HotelBooking_Admin.Helpers"
+    xmlns:ctl="using:HotelBooking_Admin.Controls">
+
+    <Page.Resources>
+        <DataTemplate x:Key="BookingRow" x:DataType="models:Booking">
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.7*" />
+                    <ColumnDefinition Width="1.8*" />
+                    <ColumnDefinition Width="0.9*" />
+                    <ColumnDefinition Width="2.3*" />
+                    <ColumnDefinition Width="1.2*" />
+                    <ColumnDefinition Width="1.1*" />
+                    <ColumnDefinition Width="1.1*" />
+                    <ColumnDefinition Width="96" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{x:Bind Reference}" FontFamily="Consolas" FontSize="13" VerticalAlignment="Center" Margin="8,0" />
+                <TextBlock Grid.Column="1" Text="{x:Bind Client.FullName}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="2" Text="{x:Bind Room.Number}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="3" Text="{x:Bind fmt:Fmt.Stay(CheckIn, CheckOut)}" VerticalAlignment="Center" />
+                <Border Grid.Column="4" CornerRadius="10" Padding="8,2" HorizontalAlignment="Left" VerticalAlignment="Center"
+                        Background="{x:Bind fmt:Fmt.StatusTint(Status)}">
+                    <TextBlock Text="{x:Bind fmt:Fmt.Status(Status)}" FontSize="12" FontWeight="SemiBold" />
+                </Border>
+                <TextBlock Grid.Column="5" Text="{x:Bind fmt:Fmt.Money(TotalPrice)}" VerticalAlignment="Center" />
+                <Border Grid.Column="6" CornerRadius="10" Padding="8,2" HorizontalAlignment="Left" VerticalAlignment="Center"
+                        Background="{x:Bind fmt:Fmt.BalanceTint(Balance)}">
+                    <TextBlock Text="{x:Bind fmt:Fmt.BalanceText(Balance)}" FontSize="12" FontWeight="SemiBold" />
+                </Border>
+                <StackPanel Grid.Column="7" Orientation="Horizontal" Spacing="2" HorizontalAlignment="Right">
+                    <Button Tag="{x:Bind}" Click="Edit_Click" Background="Transparent" BorderThickness="0"
+                            AutomationProperties.Name="Modifier" ToolTipService.ToolTip="Modifier">
+                        <FontIcon Glyph="&#xE70F;" FontSize="14" />
+                    </Button>
+                    <!-- Menu "Plus d'actions" : construit dynamiquement selon le statut de la réservation -->
+                    <Button Tag="{x:Bind}" Background="Transparent" BorderThickness="0"
+                            AutomationProperties.Name="Plus d'actions" ToolTipService.ToolTip="Plus d'actions">
+                        <FontIcon Glyph="&#xE712;" FontSize="14" />
+                        <Button.Flyout>
+                            <MenuFlyout Opening="RowMenu_Opening" />
+                        </Button.Flyout>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+    </Page.Resources>
+
+    <Grid Padding="32,24,32,16" RowSpacing="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid>
+            <StackPanel>
+                <TextBlock Text="ACTIVITÉ" Style="{StaticResource EyebrowTextStyle}" />
+                <TextBlock Text="Réservations" Style="{StaticResource PageTitleStyle}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                <Button Click="Add_Click" Style="{StaticResource AccentButtonStyle}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE710;" FontSize="14" />
+                        <TextBlock Text="Nouvelle réservation" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- Recherche + filtres -->
+        <StackPanel Grid.Row="1" Spacing="12">
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="SearchBox" Header="Recherche" PlaceholderText="Référence, client, e-mail ou n° de chambre…" TextChanged="SearchBox_TextChanged" />
+                <ComboBox x:Name="StatusFilter" Grid.Column="1" Header="Statut" Width="190" SelectionChanged="Filter_Changed" SelectedIndex="0">
+                    <ComboBoxItem Content="Tous les statuts" Tag="" />
+                    <ComboBoxItem Content="En attente" Tag="Pending" />
+                    <ComboBoxItem Content="Confirmée" Tag="Confirmed" />
+                    <ComboBoxItem Content="Annulée" Tag="Cancelled" />
+                    <ComboBoxItem Content="Terminée" Tag="CheckedOut" />
+                </ComboBox>
+                <ToggleSwitch x:Name="UnpaidSwitch" Grid.Column="2" Header="Impayées seulement" OnContent="Oui" OffContent="Non" Toggled="Unpaid_Toggled" />
+            </Grid>
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <CalendarDatePicker x:Name="FromDate" Header="Arrivée du" PlaceholderText="jj/mm/aaaa" DateChanged="Dates_Changed" />
+                <CalendarDatePicker x:Name="ToDate" Header="au" PlaceholderText="jj/mm/aaaa" DateChanged="Dates_Changed" />
+                <Button Content="Effacer les dates" VerticalAlignment="Bottom" Click="ClearDates_Click" />
+            </StackPanel>
+        </StackPanel>
+
+        <InfoBar x:Name="MessageBar" Grid.Row="2" IsOpen="False" />
+
+        <Grid Grid.Row="3" x:Name="HeaderRow" ColumnSpacing="8" Padding="8,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.7*" />
+                <ColumnDefinition Width="1.8*" />
+                <ColumnDefinition Width="0.9*" />
+                <ColumnDefinition Width="2.3*" />
+                <ColumnDefinition Width="1.2*" />
+                <ColumnDefinition Width="1.1*" />
+                <ColumnDefinition Width="1.1*" />
+                <ColumnDefinition Width="96" />
+            </Grid.ColumnDefinitions>
+            <Button Tag="reference" Content="Référence" Style="{StaticResource TableHeaderButtonStyle}" Click="Sort_Click" />
+            <Button Grid.Column="1" Tag="client" Content="Client" Style="{StaticResource TableHeaderButtonStyle}" Click="Sort_Click" />
+            <Button Grid.Column="2" Tag="room" Content="Chambre" Style="{StaticResource TableHeaderButtonStyle}" Click="Sort_Click" />
+            <Button Grid.Column="3" Tag="checkin" Content="Séjour" Style="{StaticResource TableHeaderButtonStyle}" Click="Sort_Click" />
+            <Button Grid.Column="4" Tag="status" Content="Statut" Style="{StaticResource TableHeaderButtonStyle}" Click="Sort_Click" />
+            <Button Grid.Column="5" Tag="price" Content="Total" Style="{StaticResource TableHeaderButtonStyle}" Click="Sort_Click" />
+            <TextBlock Grid.Column="6" Text="Reste dû" VerticalAlignment="Center" Style="{StaticResource TableHeaderTextStyle}" />
+        </Grid>
+
+        <Border Grid.Row="4" Style="{StaticResource CardStyle}" Padding="8">
+            <Grid>
+                <ListView x:Name="BookingsList" SelectionMode="None" ItemTemplate="{StaticResource BookingRow}"
+                          ItemContainerStyle="{StaticResource TableRowStyle}" />
+                <ctl:EmptyState x:Name="Empty" Visibility="Collapsed" Title="Aucune réservation"
+                                Message="Aucune réservation ne correspond. Modifiez les filtres ou créez une réservation." />
+                <ProgressRing x:Name="Busy" IsActive="False" Width="36" Height="36" />
+            </Grid>
+        </Border>
+
+        <ctl:Pager x:Name="PagerControl" Grid.Row="5" />
+    </Grid>
+</Page>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentDialog
+    x:Class="HotelBooking_Admin.Dialogs.PaymentDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:HotelBooking_Admin.Dialogs"
+    Title="Nouveau paiement"
+    PrimaryButtonText="Enregistrer le paiement"
+    CloseButtonText="Annuler"
+    DefaultButton="Primary">
+
+    <StackPanel Spacing="14" Width="440">
+        <InfoBar x:Name="ErrorBar" IsOpen="False" IsClosable="False" Severity="Error" />
+
+        <!-- Réservation : verrouillée si on arrive depuis une ligne de réservation -->
+        <ComboBox x:Name="BookingBox" Header="Réservation" HorizontalAlignment="Stretch" PlaceholderText="Choisir une réservation"
+                  SelectionChanged="Booking_Changed">
+            <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="local:BookingChoice">
+                    <TextBlock Text="{x:Bind Label}" />
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
+        <TextBlock x:Name="BalanceText" Style="{StaticResource MutedTextStyle}" />
+
+        <NumberBox x:Name="AmountBox" Header="Montant (€)" Minimum="0.01" SmallChange="10" LargeChange="100"
+                   SpinButtonPlacementMode="Inline" />
+        <ComboBox x:Name="MethodBox" Header="Mode de paiement" HorizontalAlignment="Stretch" SelectedIndex="0">
+            <ComboBoxItem Content="Espèces" Tag="Cash" />
+            <ComboBoxItem Content="Carte bancaire" Tag="Card" />
+            <ComboBoxItem Content="Virement" Tag="Transfer" />
+        </ComboBox>
+        <TextBox x:Name="NoteBox" Header="Note (facultatif)" MaxLength="250" PlaceholderText="Acompte, solde…" />
+    </StackPanel>
+</ContentDialog>
