@@ -1,0 +1,114 @@
+using HotelBooking.Core.Models;
+using HotelBooking.Core.Services;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+
+namespace HotelBooking.Core.Data;
+
+/// <summary>Au démarrage de chaque application : applique les migrations puis insère les données de démonstration.</summary>
+public static class DbInitializer
+{
+    public const string AdminEmail = "admin@hotel.com";
+    public const string AdminPassword = "Admin@123";
+    public const string EmployeePassword = "Employee@123";
+    public const string ClientPassword = "Client@123";
+
+    public static async Task InitializeAsync(IDbContextFactory<HotelDbContext> factory, ILogger logger)
+    {
+        await using var db = await factory.CreateDbContextAsync();
+        try
+        {
+            await db.Database.MigrateAsync(); // crée la base/les tables si besoin (la base elle-même doit exister)
+        }
+        catch (Exception ex)
+        {
+            logger.LogCritical(ex, "Connexion à la base MySQL impossible");
+            throw new InvalidOperationException(
+                "Impossible de se connecter à la base MySQL « hotel_booking ». Vérifiez que MySQL est démarré, " +
+                "que la base existe et que la chaîne de connexion (user-secrets) est correcte. Détail : " + ex.Message, ex);
+        }
+
+        if (!await db.Users.AnyAsync())
+        {
+            await SeedAsync(db);
+            logger.LogInformation("Données de démonstration insérées");
+        }
+    }
+
+    private static async Task SeedAsync(HotelDbContext db)
+    {
+        // ---------- Utilisateurs ----------
+        var admin = new User { FullName = "Administrateur", Email = AdminEmail, Role = UserRole.Admin, PasswordHash = AuthService.Hash(AdminPassword), Phone = "+33 4 93 00 00 01" };
+        var employee = new User { FullName = "Camille Dubois", Email = "reception@hotel.com", Role = UserRole.Employee, PasswordHash = AuthService.Hash(EmployeePassword), Phone = "+33 4 93 00 00 02" };
+        var clientHash = AuthService.Hash(ClientPassword); // même mot de passe pour les clients de démo
+        var clients = new[]
+        {
+            new User { FullName = "Sophie Martin", Email = "sophie.martin@example.com", Role = UserRole.Client, PasswordHash = clientHash, Phone = "06 12 34 56 78", Address = "14 rue des Lilas, Lyon" },
+            new User { FullName = "Karim Benali", Email = "karim.benali@example.com", Role = UserRole.Client, PasswordHash = clientHash, Phone = "06 98 76 54 32", Address = "5 avenue Foch, Paris" },
+            new User { FullName = "Emma Laurent", Email = "emma.laurent@example.com", Role = UserRole.Client, PasswordHash = clientHash, Phone = "07 11 22 33 44", Address = "20 quai Saint-Pierre, Marseille" },
+            new User { FullName = "Lucas Moreau", Email = "lucas.moreau@example.com", Role = UserRole.Client, PasswordHash = clientHash, Phone = "06 55 44 33 22", Address = "8 place Bellecour, Lyon" }
+        };
+        db.Users.AddRange(admin, employee);
+        db.Users.AddRange(clients);
+
+        // ---------- Types de chambre ----------
+        var standard = new RoomType { Name = "Chambre Standard", PricePerNight = 89, Capacity = 2, Amenities = "Wi-Fi, Climatisation, Télévision, Salle de bain privative", Description = "Une chambre calme et lumineuse, idéale pour un séjour en couple ou en voyage d'affaires." };
+        var deluxe = new RoomType { Name = "Chambre Deluxe Vue Mer", PricePerNight = 139, Capacity = 2, Amenities = "Wi-Fi, Climatisation, Balcon, Vue sur la mer, Minibar", Description = "Réveillez-vous face à la Méditerranée depuis votre balcon privé." };
+        var junior = new RoomType { Name = "Suite Junior", PricePerNight = 189, Capacity = 3, Amenities = "Wi-Fi, Climatisation, Salon séparé, Baignoire, Machine à café", Description = "Un espace salon séparé et une salle de bain avec baignoire pour plus de confort." };
+        var family = new RoomType { Name = "Suite Familiale", PricePerNight = 239, Capacity = 5, Amenities = "Wi-Fi, Climatisation, Deux chambres, Cuisine équipée, Balcon", Description = "Deux chambres communicantes et un coin cuisine : parfait pour les familles." };
+        db.RoomTypes.AddRange(standard, deluxe, junior, family);
+
+        // ---------- Chambres ----------
+        var rooms = new List<Room>();
+        void Add(string number, int floor, RoomType type, bool inService = true, string? note = null) =>
+            rooms.Add(new Room { Number = number, Floor = floor, RoomType = type, IsAvailable = inService, Notes = note });
+        Add("101", 1, standard); Add("102", 1, standard); Add("103", 1, standard); Add("104", 1, standard, false, "Peinture en cours");
+        Add("201", 2, deluxe); Add("202", 2, deluxe); Add("203", 2, deluxe);
+        Add("301", 3, junior); Add("302", 3, junior); Add("303", 3, junior);
+        Add("401", 4, family); Add("402", 4, family);
+        db.Rooms.AddRange(rooms);
+        await db.SaveChangesAsync();
+
+        // ---------- Réservations d'exemple (relatives à aujourd'hui, pour alimenter le tableau de bord) ----------
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        Room R(string n) => rooms.First(r => r.Number == n);
+
+        Booking Book(User client, string room, int inDays, int nights, BookingStatus status, int guests, decimal paidFraction, int n)
+        {
+            var r = R(room);
+            var ci = today.AddDays(inDays);
+            var co = ci.AddDays(nights);
+            var b = new Booking
+            {
+                Reference = $"HB-{ci:yyyyMMdd}-{"DEMO"}{n}",
+                Client = client, Room = r, CheckIn = ci, CheckOut = co, Guests = guests, Status = status,
+                TotalPrice = r.RoomType!.PricePerNight * nights,
+                CreatedAt = ci.ToDateTime(TimeOnly.MinValue).AddDays(-7)
+            };
+            if (paidFraction > 0)
+                b.Payments.Add(new Payment
+                {
+                    Amount = Math.Round(b.TotalPrice * paidFraction, 2),
+                    Method = n % 2 == 0 ? PaymentMethod.Card : PaymentMethod.Cash,
+                    PaidAt = ci.ToDateTime(TimeOnly.MinValue).AddDays(-3),
+                    Note = paidFraction < 1 ? "Acompte" : "Paiement intégral"
+                });
+            return b;
+        }
+
+        db.Bookings.AddRange(
+            Book(clients[0], "101", -100, 3, BookingStatus.CheckedOut, 2, 1m, 1),
+            Book(clients[1], "202", -70, 4, BookingStatus.CheckedOut, 2, 1m, 2),
+            Book(clients[2], "301", -40, 2, BookingStatus.CheckedOut, 3, 1m, 3),
+            Book(clients[3], "401", -35, 5, BookingStatus.CheckedOut, 4, 1m, 4),
+            Book(clients[0], "102", -12, 3, BookingStatus.CheckedOut, 2, 1m, 5),
+            Book(clients[1], "302", -2, 3, BookingStatus.Confirmed, 2, 1m, 6),      // occupée cette nuit
+            Book(clients[2], "201", 0, 3, BookingStatus.Confirmed, 2, 0.5m, 7),     // arrivée aujourd'hui, acompte versé
+            Book(clients[3], "103", 0, 2, BookingStatus.Pending, 1, 0m, 8),         // arrivée aujourd'hui, impayée
+            Book(clients[0], "203", 5, 3, BookingStatus.Confirmed, 2, 0.3m, 9),
+            Book(clients[1], "303", 10, 2, BookingStatus.Pending, 3, 0m, 10),
+            Book(clients[2], "402", 14, 4, BookingStatus.Confirmed, 5, 0.5m, 11),
+            Book(clients[3], "101", 3, 2, BookingStatus.Cancelled, 2, 0m, 12));
+        await db.SaveChangesAsync();
+    }
+}
