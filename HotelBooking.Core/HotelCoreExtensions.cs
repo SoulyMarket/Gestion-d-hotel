@@ -70,6 +70,7 @@ public static class HotelCoreExtensions
         services.AddSingleton<DashboardService>();
         services.AddSingleton<VoucherService>();
         services.AddSingleton<BookingNotifier>();
+        services.AddSingleton<ImportExportService>();
 
         // E-mail : vrai envoi SMTP si un hôte est configuré, sinon un faux expéditeur qui écrit dans les logs.
         var smtpHost = config["Smtp:Host"];
