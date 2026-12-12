@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="HotelBooking_Admin.Pages.RoomsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="using:HotelBooking.Core.Models"
+    xmlns:fmt="using:HotelBooking_Admin.Helpers"
+    xmlns:ctl="using:HotelBooking_Admin.Controls">
+
+    <Page.Resources>
+        <DataTemplate x:Key="RoomRow" x:DataType="models:Room">
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="0.8*" />
+                    <ColumnDefinition Width="0.7*" />
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="1.2*" />
+                    <ColumnDefinition Width="1.2*" />
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="96" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{x:Bind Number}" FontWeight="Bold" VerticalAlignment="Center" Margin="8,0" />
+                <TextBlock Grid.Column="1" Text="{x:Bind Floor}" VerticalAlignment="Center" Margin="8,0" />
+                <TextBlock Grid.Column="2" Text="{x:Bind RoomType.Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="3" Text="{x:Bind fmt:Fmt.Money(RoomType.PricePerNight)}" VerticalAlignment="Center" />
+                <Border Grid.Column="4" CornerRadius="10" Padding="8,2" HorizontalAlignment="Left" VerticalAlignment="Center"
+                        Background="{x:Bind fmt:Fmt.ActiveTint(IsAvailable)}">
+                    <TextBlock Text="{x:Bind fmt:Fmt.InServiceText(IsAvailable)}" FontSize="12" FontWeight="SemiBold" />
+                </Border>
+                <TextBlock Grid.Column="5" Text="{x:Bind Notes}" VerticalAlignment="Center" Style="{StaticResource MutedTextStyle}"
+                           TextTrimming="CharacterEllipsis" />
+                <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="2" HorizontalAlignment="Right">
+                    <Button Tag="{x:Bind}" Click="Edit_Click" Background="Transparent" BorderThickness="0"
+                            AutomationProperties.Name="Modifier" ToolTipService.ToolTip="Modifier">
+                        <FontIcon Glyph="&#xE70F;" FontSize="14" />
+                    </Button>
+                    <Button Tag="{x:Bind}" Click="Delete_Click" Background="Transparent" BorderThickness="0"
+                            AutomationProperties.Name="Supprimer" ToolTipService.ToolTip="Supprimer">
+                        <FontIcon Glyph="&#xE74D;" FontSize="14" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+    </Page.Resources>
+
+    <Grid Padding="32,24,32,16" RowSpacing="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid>
+            <StackPanel>
+                <TextBlock Text="GESTION" Style="{StaticResource EyebrowTextStyle}" />
+                <TextBlock Text="Chambres" Style="{StaticResource PageTitleStyle}" />
+            </StackPanel>
+            <Button Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Click="Add_Click">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xE710;" FontSize="14" />
+                    <TextBlock Text="Nouvelle chambre" />
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <!-- Recherche + filtres + disponibilité par dates -->
+        <StackPanel Grid.Row="1" Spacing="12">
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="SearchBox" Header="Recherche" PlaceholderText="Numéro, type ou remarque…" TextChanged="SearchBox_TextChanged" />
+                <ComboBox x:Name="TypeFilter" Grid.Column="1" Header="Type de chambre" Width="220" SelectionChanged="Filter_Changed">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="models:RoomType">
+                            <TextBlock Text="{x:Bind Name}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <ComboBox x:Name="ServiceFilter" Grid.Column="2" Header="État" Width="170" SelectionChanged="Filter_Changed" SelectedIndex="0">
+                    <ComboBoxItem Content="Toutes" Tag="" />
+                    <ComboBoxItem Content="En service" Tag="true" />
+                    <ComboBoxItem Content="Hors service" Tag="false" />
+                </ComboBox>
+            </Grid>
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <CalendarDatePicker x:Name="FreeFrom" Header="Libre du" PlaceholderText="jj/mm/aaaa" DateChanged="Dates_Changed" />
+                <CalendarDatePicker x:Name="FreeTo" Header="au" PlaceholderText="jj/mm/aaaa" DateChanged="Dates_Changed" />
+                <Button Content="Effacer les dates" VerticalAlignment="Bottom" Click="ClearDates_Click" />
+                <TextBlock x:Name="DatesHint" VerticalAlignment="Bottom" Style="{StaticResource MutedTextStyle}" Margin="8,0,0,6" />
+            </StackPanel>
+        </StackPanel>
+
+        <InfoBar x:Name="MessageBar" Grid.Row="2" IsOpen="False" />
+
+        <Grid Grid.Row="3" x:Name="HeaderRow" ColumnSpacing="8" Padding="8,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="0.8*" />
+                <ColumnDefinition Width="0.7*" />
+                <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="1.2*" />
+                <ColumnDefinition Width="1.2*" />
+                <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="96" />
+            </Grid.ColumnDefinitions>
+            <Button Tag="number" Content="N°" Style="{StaticResource TableHeaderButtonStyle}" Click="Sort_Click" />
+            <Button Grid.Column="1" Tag="floor" Content="Étage" Style="{StaticResource TableHeaderButtonStyle}" Click="Sort_Click" />
+            <Button Grid.Column="2" Tag="type" Content="Type" Style="{StaticResource TableHeaderButtonStyle}" Click="Sort_Click" />
+            <Button Grid.Column="3" Tag="price" Content="Tarif / nuit" Style="{StaticResource TableHeaderButtonStyle}" Click="Sort_Click" />
+            <TextBlock Grid.Column="4" Text="État" VerticalAlignment="Center" Style="{StaticResource TableHeaderTextStyle}" />
+            <TextBlock Grid.Column="5" Text="Remarques" VerticalAlignment="Center" Style="{StaticResource TableHeaderTextStyle}" />
+        </Grid>
+
+        <Border Grid.Row="4" Style="{StaticResource CardStyle}" Padding="8">
+            <Grid>
+                <ListView x:Name="RoomsList" SelectionMode="None" ItemTemplate="{StaticResource RoomRow}"
+                          ItemContainerStyle="{StaticResource TableRowStyle}" />
+                <ctl:EmptyState x:Name="Empty" Visibility="Collapsed" Title="Aucune chambre"
+                                Message="Aucune chambre ne correspond. Modifiez les filtres ou ajoutez une chambre." />
+                <ProgressRing x:Name="Busy" IsActive="False" Width="36" Height="36" />
+            </Grid>
+        </Border>
+
+        <ctl:Pager x:Name="PagerControl" Grid.Row="5" />
+    </Grid>
+</Page>

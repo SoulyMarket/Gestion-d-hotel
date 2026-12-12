@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentDialog
+    x:Class="HotelBooking_Admin.Dialogs.RoomDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="using:HotelBooking.Core.Models"
+    PrimaryButtonText="Enregistrer"
+    CloseButtonText="Annuler"
+    DefaultButton="Primary">
+
+    <StackPanel Spacing="14" Width="400">
+        <InfoBar x:Name="ErrorBar" IsOpen="False" IsClosable="False" Severity="Error" />
+
+        <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="NumberBox" Header="Numéro de chambre" MaxLength="10" />
+            <NumberBox x:Name="FloorBox" Grid.Column="1" Header="Étage" Minimum="0" Maximum="60" Value="1"
+                       SpinButtonPlacementMode="Inline" />
+        </Grid>
+        <ComboBox x:Name="TypeBox" Header="Type de chambre" HorizontalAlignment="Stretch">
+            <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="models:RoomType">
+                    <TextBlock Text="{x:Bind Name}" />
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
+        <ToggleSwitch x:Name="ServiceSwitch" Header="État" OnContent="En service" OffContent="Hors service (non réservable)" IsOn="True" />
+        <TextBox x:Name="NotesBox" Header="Remarques" MaxLength="250" PlaceholderText="Travaux, vue, particularité…" />
+    </StackPanel>
+</ContentDialog>

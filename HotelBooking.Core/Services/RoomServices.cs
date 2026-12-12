@@ -115,6 +115,9 @@ public class RoomQuery : ListQuery
     public int? RoomTypeId { get; set; }
     /// <summary>true = en service, false = hors service, null = toutes.</summary>
     public bool? IsAvailable { get; set; }
+    /// <summary>Si les deux dates sont renseignées : uniquement les chambres libres sur cette période.</summary>
+    public DateOnly? FreeFrom { get; set; }
+    public DateOnly? FreeTo { get; set; }
 }
 
 /// <summary>CRUD des chambres et recherche de chambres libres sur une période.</summary>
@@ -136,6 +139,13 @@ public class RoomService
 
         if (q.RoomTypeId.HasValue) query = query.Where(r => r.RoomTypeId == q.RoomTypeId.Value);
         if (q.IsAvailable.HasValue) query = query.Where(r => r.IsAvailable == q.IsAvailable.Value);
+        if (q.FreeFrom.HasValue && q.FreeTo.HasValue && q.FreeTo > q.FreeFrom)
+        {
+            // Disponibilité par dates : chambre en service ET sans réservation active qui chevauche la période
+            var from = q.FreeFrom.Value;
+            var to = q.FreeTo.Value;
+            query = query.Where(r => r.IsAvailable && !db.Bookings.Blocking(from, to).Any(b => b.RoomId == r.Id));
+        }
         if (!string.IsNullOrWhiteSpace(q.Search))
         {
             var s = q.Search.Trim();
