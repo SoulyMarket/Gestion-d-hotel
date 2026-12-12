@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "HotelBooking.Admin (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "HotelBooking.Admin (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
