@@ -1,11 +1,11 @@
-using HotelBooking.Core.Models;
+﻿using HotelBooking.Core.Models;
 using HotelBooking.Core.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace HotelBooking.Core.Data;
 
-/// <summary>Au démarrage de chaque application : applique les migrations puis insère les données de démonstration.</summary>
+/// <summary>Au dÃ©marrage de chaque application : applique les migrations puis insÃ¨re les donnÃ©es de dÃ©monstration.</summary>
 public static class DbInitializer
 {
     public const string AdminEmail = "admin@hotel.com";
@@ -18,21 +18,32 @@ public static class DbInitializer
         await using var db = await factory.CreateDbContextAsync();
         try
         {
-            await db.Database.MigrateAsync(); // crée la base/les tables si besoin (la base elle-même doit exister)
+            await db.Database.MigrateAsync(); // crÃ©e la base/les tables si besoin (la base elle-mÃªme doit exister)
         }
         catch (Exception ex)
         {
-            logger.LogCritical(ex, "Connexion à la base MySQL impossible");
+            logger.LogCritical(ex, "Connexion Ã  la base MySQL impossible");
             throw new InvalidOperationException(
-                "Impossible de se connecter à la base MySQL « hotel_booking ». Vérifiez que MySQL est démarré, " +
-                "que la base existe et que la chaîne de connexion (user-secrets) est correcte. Détail : " + ex.Message, ex);
+                "Impossible de se connecter Ã  la base MySQL Â« hotel_booking Â». VÃ©rifiez que MySQL est dÃ©marrÃ©, " +
+                "que la base existe et que la chaÃ®ne de connexion (user-secrets) est correcte. DÃ©tail : " + ex.Message, ex);
         }
 
         if (!await db.Users.AnyAsync())
         {
             await SeedAsync(db);
-            logger.LogInformation("Données de démonstration insérées");
+            logger.LogInformation("DonnÃ©es de dÃ©monstration insÃ©rÃ©es");
         }
+    }
+
+    /// <summary>Lit une photo intégrée à la DLL (dossier SeedImages) pour les données de démonstration.</summary>
+    private static byte[]? Image(string name)
+    {
+        var asm = typeof(DbInitializer).Assembly;
+        using var stream = asm.GetManifestResourceStream($"HotelBooking.Core.SeedImages.{name}.jpg");
+        if (stream == null) return null;
+        using var ms = new MemoryStream();
+        stream.CopyTo(ms);
+        return ms.ToArray();
     }
 
     private static async Task SeedAsync(HotelDbContext db)
@@ -40,7 +51,7 @@ public static class DbInitializer
         // ---------- Utilisateurs ----------
         var admin = new User { FullName = "Administrateur", Email = AdminEmail, Role = UserRole.Admin, PasswordHash = AuthService.Hash(AdminPassword), Phone = "+33 4 93 00 00 01" };
         var employee = new User { FullName = "Camille Dubois", Email = "reception@hotel.com", Role = UserRole.Employee, PasswordHash = AuthService.Hash(EmployeePassword), Phone = "+33 4 93 00 00 02" };
-        var clientHash = AuthService.Hash(ClientPassword); // même mot de passe pour les clients de démo
+        var clientHash = AuthService.Hash(ClientPassword); // mÃªme mot de passe pour les clients de dÃ©mo
         var clients = new[]
         {
             new User { FullName = "Sophie Martin", Email = "sophie.martin@example.com", Role = UserRole.Client, PasswordHash = clientHash, Phone = "06 12 34 56 78", Address = "14 rue des Lilas, Lyon" },
@@ -52,10 +63,10 @@ public static class DbInitializer
         db.Users.AddRange(clients);
 
         // ---------- Types de chambre ----------
-        var standard = new RoomType { Name = "Chambre Standard", PricePerNight = 89, Capacity = 2, Amenities = "Wi-Fi, Climatisation, Télévision, Salle de bain privative", Description = "Une chambre calme et lumineuse, idéale pour un séjour en couple ou en voyage d'affaires." };
-        var deluxe = new RoomType { Name = "Chambre Deluxe Vue Mer", PricePerNight = 139, Capacity = 2, Amenities = "Wi-Fi, Climatisation, Balcon, Vue sur la mer, Minibar", Description = "Réveillez-vous face à la Méditerranée depuis votre balcon privé." };
-        var junior = new RoomType { Name = "Suite Junior", PricePerNight = 189, Capacity = 3, Amenities = "Wi-Fi, Climatisation, Salon séparé, Baignoire, Machine à café", Description = "Un espace salon séparé et une salle de bain avec baignoire pour plus de confort." };
-        var family = new RoomType { Name = "Suite Familiale", PricePerNight = 239, Capacity = 5, Amenities = "Wi-Fi, Climatisation, Deux chambres, Cuisine équipée, Balcon", Description = "Deux chambres communicantes et un coin cuisine : parfait pour les familles." };
+        var standard = new RoomType { ImageData = Image("standard"), ImageContentType = "image/jpeg", Name = "Chambre Standard", PricePerNight = 89, Capacity = 2, Amenities = "Wi-Fi, Climatisation, TÃ©lÃ©vision, Salle de bain privative", Description = "Une chambre calme et lumineuse, idÃ©ale pour un sÃ©jour en couple ou en voyage d'affaires." };
+        var deluxe = new RoomType { ImageData = Image("deluxe"), ImageContentType = "image/jpeg", Name = "Chambre Deluxe Vue Mer", PricePerNight = 139, Capacity = 2, Amenities = "Wi-Fi, Climatisation, Balcon, Vue sur la mer, Minibar", Description = "RÃ©veillez-vous face Ã  la MÃ©diterranÃ©e depuis votre balcon privÃ©." };
+        var junior = new RoomType { ImageData = Image("junior"), ImageContentType = "image/jpeg", Name = "Suite Junior", PricePerNight = 189, Capacity = 3, Amenities = "Wi-Fi, Climatisation, Salon sÃ©parÃ©, Baignoire, Machine Ã  cafÃ©", Description = "Un espace salon sÃ©parÃ© et une salle de bain avec baignoire pour plus de confort." };
+        var family = new RoomType { ImageData = Image("family"), ImageContentType = "image/jpeg", Name = "Suite Familiale", PricePerNight = 239, Capacity = 5, Amenities = "Wi-Fi, Climatisation, Deux chambres, Cuisine Ã©quipÃ©e, Balcon", Description = "Deux chambres communicantes et un coin cuisine : parfait pour les familles." };
         db.RoomTypes.AddRange(standard, deluxe, junior, family);
 
         // ---------- Chambres ----------
@@ -69,7 +80,7 @@ public static class DbInitializer
         db.Rooms.AddRange(rooms);
         await db.SaveChangesAsync();
 
-        // ---------- Réservations d'exemple (relatives à aujourd'hui, pour alimenter le tableau de bord) ----------
+        // ---------- RÃ©servations d'exemple (relatives Ã  aujourd'hui, pour alimenter le tableau de bord) ----------
         var today = DateOnly.FromDateTime(DateTime.Today);
         Room R(string n) => rooms.First(r => r.Number == n);
 
@@ -91,7 +102,7 @@ public static class DbInitializer
                     Amount = Math.Round(b.TotalPrice * paidFraction, 2),
                     Method = n % 2 == 0 ? PaymentMethod.Card : PaymentMethod.Cash,
                     PaidAt = ci.ToDateTime(TimeOnly.MinValue).AddDays(-3),
-                    Note = paidFraction < 1 ? "Acompte" : "Paiement intégral"
+                    Note = paidFraction < 1 ? "Acompte" : "Paiement intÃ©gral"
                 });
             return b;
         }
@@ -102,9 +113,9 @@ public static class DbInitializer
             Book(clients[2], "301", -40, 2, BookingStatus.CheckedOut, 3, 1m, 3),
             Book(clients[3], "401", -35, 5, BookingStatus.CheckedOut, 4, 1m, 4),
             Book(clients[0], "102", -12, 3, BookingStatus.CheckedOut, 2, 1m, 5),
-            Book(clients[1], "302", -2, 3, BookingStatus.Confirmed, 2, 1m, 6),      // occupée cette nuit
-            Book(clients[2], "201", 0, 3, BookingStatus.Confirmed, 2, 0.5m, 7),     // arrivée aujourd'hui, acompte versé
-            Book(clients[3], "103", 0, 2, BookingStatus.Pending, 1, 0m, 8),         // arrivée aujourd'hui, impayée
+            Book(clients[1], "302", -2, 3, BookingStatus.Confirmed, 2, 1m, 6),      // occupÃ©e cette nuit
+            Book(clients[2], "201", 0, 3, BookingStatus.Confirmed, 2, 0.5m, 7),     // arrivÃ©e aujourd'hui, acompte versÃ©
+            Book(clients[3], "103", 0, 2, BookingStatus.Pending, 1, 0m, 8),         // arrivÃ©e aujourd'hui, impayÃ©e
             Book(clients[0], "203", 5, 3, BookingStatus.Confirmed, 2, 0.3m, 9),
             Book(clients[1], "303", 10, 2, BookingStatus.Pending, 3, 0m, 10),
             Book(clients[2], "402", 14, 4, BookingStatus.Confirmed, 5, 0.5m, 11),
@@ -112,3 +123,4 @@ public static class DbInitializer
         await db.SaveChangesAsync();
     }
 }
+

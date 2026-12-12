@@ -35,7 +35,13 @@
     <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.*" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Photos des types de chambre utilisées par les données de démonstration -->
+    <EmbeddedResource Include="SeedImages\*.jpg" />
+  </ItemGroup>
+
 </Project>
+
 
 
 
