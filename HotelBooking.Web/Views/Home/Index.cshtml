@@ -27,7 +27,9 @@
     </div>
 </section>
 
-@* ===== Types de chambre ===== *@
+@* ===== Types de chambre (masqué tant qu'aucun type n'a été créé dans le back-office) ===== *@
+@if (Model.Any())
+{
 <section class="container-page mt-24" aria-labelledby="titre-chambres">
     <div class="flex flex-wrap items-end justify-between gap-4" data-aos="fade-up">
         <div>
@@ -56,6 +58,7 @@
         }
     </div>
 </section>
+}
 
 @* ===== Pourquoi réserver ici ===== *@
 <section class="container-page mt-28" aria-labelledby="titre-avantages">

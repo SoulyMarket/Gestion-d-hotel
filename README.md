@@ -25,7 +25,7 @@ Dans MySQL (phpMyAdmin, ligne de commande, etc.) :
 CREATE DATABASE hotel_booking CHARACTER SET utf8mb4;
 ```
 
-Les **tables et les données de démonstration** sont créées automatiquement au premier lancement de l'une des deux applications (migrations EF Core appliquées au démarrage).
+Les **tables et le compte administrateur** sont créés automatiquement au premier lancement de l'une des deux applications (migrations EF Core appliquées au démarrage).
 
 ### 2. Configurer la connexion (sans mettre de mot de passe dans le code)
 
@@ -71,15 +71,20 @@ dotnet run --project HotelBooking.Admin
 
 Le back-office est une application « non empaquetée » : l'exécutable se trouve aussi dans `HotelBooking.Admin\bin\Debug\net10.0-windows10.0.26100.0\win-x64\HotelBooking.Admin.exe`.
 
-## Comptes de démonstration
+## Compte administrateur par défaut
 
 | Rôle | E-mail | Mot de passe | Où se connecter |
 |---|---|---|---|
 | **Administrateur** | `admin@hotel.com` | `Admin@123` | Back-office |
-| Employé | `reception@hotel.com` | `Employee@123` | Back-office |
-| Clients (4) | `sophie.martin@example.com`, `karim.benali@example.com`, `emma.laurent@example.com`, `lucas.moreau@example.com` | `Client@123` | Site web |
 
-Changez ces mots de passe avant toute utilisation réelle. Les clients peuvent aussi créer eux-mêmes un compte sur le site.
+C'est le **seul** compte créé automatiquement : la base démarre vide, sans données de démonstration. Changez ce mot de passe avant toute utilisation réelle (back-office → Employés → modifier).
+
+Pour commencer à utiliser l'application, dans cet ordre :
+
+1. Back-office → **Types de chambre** : créez au moins un type (nom, tarif, capacité, photo).
+2. Back-office → **Chambres** : ajoutez des chambres de ce type.
+3. Back-office → **Employés** : créez les comptes du personnel si besoin.
+4. Les **clients** créent eux-mêmes leur compte sur le site (`/compte/inscription`) ou sont ajoutés par le personnel (Clients).
 
 ## Fonctionnalités
 
@@ -113,7 +118,7 @@ Remarques techniques :
 - Authentification : mots de passe hachés avec **BCrypt**, cookies côté site, rôles `Admin` / `Employee` / `Client` (même table `Users`).
 - Les e-mails sont envoyés **en arrière-plan** (MailKit) : une panne SMTP est écrite dans les logs sans bloquer l'utilisateur.
 - Les polices (Playfair Display, Karla) sont embarquées dans les deux applications : aucune requête vers des CDN.
-- Photographies de démonstration : Unsplash.
+- Photographies de la page d'accueil du site : Unsplash.
 
 ## Schéma de la base (ER)
 
