@@ -33,6 +33,7 @@ public sealed partial class ShellPage : Page
         (Type Page, object? Parameter)? target = (item.Tag as string) switch
         {
             "bookings" => (typeof(BookingsPage), null),
+            "payments" => (typeof(PaymentsPage), null),
             "rooms" => (typeof(RoomsPage), null),
             "roomtypes" => (typeof(RoomTypesPage), null),
             "clients" => (typeof(UsersPage), "clients"),
