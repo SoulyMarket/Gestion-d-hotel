@@ -38,6 +38,10 @@
             <NavigationViewItem x:Name="StaffItem" Content="Employés" Tag="staff">
                 <NavigationViewItem.Icon><FontIcon Glyph="&#xE77B;" /></NavigationViewItem.Icon>
             </NavigationViewItem>
+            <NavigationViewItemSeparator />
+            <NavigationViewItem Content="Import / Export" Tag="importexport">
+                <NavigationViewItem.Icon><FontIcon Glyph="&#xE8AB;" /></NavigationViewItem.Icon>
+            </NavigationViewItem>
         </NavigationView.MenuItems>
 
         <!-- Actions en bas du menu : elles ne changent pas de page (SelectsOnInvoked = False) -->

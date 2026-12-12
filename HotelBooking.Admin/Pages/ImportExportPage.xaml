@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="HotelBooking_Admin.Pages.ImportExportPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer>
+        <StackPanel Padding="32,24,32,32" Spacing="20">
+            <StackPanel>
+                <TextBlock Text="OUTILS" Style="{StaticResource EyebrowTextStyle}" />
+                <TextBlock Text="Import / Export" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Text="Échangez vos données avec Excel (.xlsx) ou au format CSV." Style="{StaticResource MutedTextStyle}" />
+            </StackPanel>
+
+            <InfoBar x:Name="MessageBar" IsOpen="False" />
+
+            <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Export -->
+                <Border Style="{StaticResource CardStyle}" Padding="24">
+                    <StackPanel Spacing="16">
+                        <TextBlock Text="Exporter" Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock Text="Enregistre la liste complète dans un fichier que vous pouvez ouvrir avec Excel."
+                                   TextWrapping="Wrap" Style="{StaticResource MutedTextStyle}" />
+                        <ComboBox x:Name="ExportKindBox" Header="Données à exporter" HorizontalAlignment="Stretch" SelectedIndex="0">
+                            <ComboBoxItem Content="Clients" Tag="Clients" />
+                            <ComboBoxItem Content="Chambres" Tag="Rooms" />
+                            <ComboBoxItem Content="Réservations" Tag="Bookings" />
+                            <ComboBoxItem Content="Paiements" Tag="Payments" />
+                        </ComboBox>
+                        <RadioButtons x:Name="ExportFormatBox" Header="Format" SelectedIndex="0">
+                            <RadioButton Content="Excel (.xlsx)" Tag="Excel" />
+                            <RadioButton Content="CSV (séparateur point-virgule)" Tag="Csv" />
+                        </RadioButtons>
+                        <Button x:Name="ExportButton" Style="{StaticResource AccentButtonStyle}" Click="Export_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE896;" FontSize="14" />
+                                <TextBlock Text="Exporter…" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <!-- Import -->
+                <Border Grid.Column="1" Style="{StaticResource CardStyle}" Padding="24">
+                    <StackPanel Spacing="16">
+                        <TextBlock Text="Importer" Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock TextWrapping="Wrap" Style="{StaticResource MutedTextStyle}"
+                                   Text="Ajoute des éléments depuis un fichier .xlsx ou .csv. La première ligne doit contenir les en-têtes : les fichiers produits par l'export sont directement acceptés. Les doublons sont ignorés." />
+                        <ComboBox x:Name="ImportKindBox" Header="Type de données" HorizontalAlignment="Stretch" SelectedIndex="0"
+                                  SelectionChanged="ImportKind_Changed">
+                            <ComboBoxItem Content="Clients" Tag="Clients" />
+                            <ComboBoxItem Content="Chambres" Tag="Rooms" />
+                        </ComboBox>
+                        <TextBlock x:Name="ColumnsHint" TextWrapping="Wrap" FontSize="12" Style="{StaticResource MutedTextStyle}" />
+                        <Button x:Name="ImportButton" Click="Import_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE898;" FontSize="14" />
+                                <TextBlock Text="Choisir un fichier et importer…" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Détail du dernier import -->
+            <Border x:Name="ResultCard" Style="{StaticResource CardStyle}" Padding="24" Visibility="Collapsed">
+                <StackPanel Spacing="10">
+                    <TextBlock x:Name="ResultTitle" Style="{StaticResource SectionTitleStyle}" />
+                    <ItemsControl x:Name="ResultMessages">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <TextBlock Text="{x:Bind}" TextWrapping="Wrap" Margin="0,2" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

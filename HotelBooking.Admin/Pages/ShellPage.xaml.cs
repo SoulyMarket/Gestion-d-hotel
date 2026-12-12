@@ -8,9 +8,15 @@ namespace HotelBooking_Admin.Pages;
 /// <summary>Coque de l'application : menu latéral + zone de contenu. Gère aussi les rôles et le thème.</summary>
 public sealed partial class ShellPage : Page
 {
+    /// <summary>Permet aux pages (ex : tableau de bord) de naviguer vers une autre section du menu.</summary>
+    public static ShellPage? Current { get; private set; }
+
+    private bool _selectionChangeIsProgrammatic;
+
     public ShellPage()
     {
         InitializeComponent();
+        Current = this;
     }
 
     private void Page_Loaded(object sender, RoutedEventArgs e)
@@ -21,31 +27,53 @@ public sealed partial class ShellPage : Page
         var user = App.CurrentUser!;
         ToolTipService.SetToolTip(LogoutItem, $"{user.FullName} · {user.Role.ToFrench()}");
 
-        // Page d'accueil
+        // Page d'accueil : le tableau de bord
         NavView.SelectedItem = NavView.MenuItems.OfType<NavigationViewItem>().First();
     }
 
+    /// <summary>Chaque entrée du menu = un type de page (+ un paramètre pour réutiliser la même page).</summary>
+    private static (Type Page, object? Parameter)? TargetFor(string? tag) => tag switch
+    {
+        "dashboard" => (typeof(DashboardPage), null),
+        "bookings" => (typeof(BookingsPage), null),
+        "payments" => (typeof(PaymentsPage), null),
+        "clients" => (typeof(UsersPage), "clients"),
+        "rooms" => (typeof(RoomsPage), null),
+        "roomtypes" => (typeof(RoomTypesPage), null),
+        "staff" => (typeof(UsersPage), "staff"),
+        "importexport" => (typeof(ImportExportPage), null),
+        _ => null
+    };
+
     private void NavView_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {
-        if (args.SelectedItem is not NavigationViewItem item) return;
+        if (_selectionChangeIsProgrammatic || args.SelectedItem is not NavigationViewItem item) return;
+        Navigate(item.Tag as string, null);
+    }
 
-        // Chaque entrée du menu = un type de page (+ un paramètre pour réutiliser la même page)
-        (Type Page, object? Parameter)? target = (item.Tag as string) switch
-        {
-            "bookings" => (typeof(BookingsPage), null),
-            "payments" => (typeof(PaymentsPage), null),
-            "rooms" => (typeof(RoomsPage), null),
-            "roomtypes" => (typeof(RoomTypesPage), null),
-            "clients" => (typeof(UsersPage), "clients"),
-            "staff" => (typeof(UsersPage), "staff"),
-            _ => null
-        };
+    /// <summary>Navigation depuis une page (ex : "voir les impayés") : sélectionne l'entrée du menu puis ouvre la page.</summary>
+    public void NavigateTo(string tag, object? parameter = null)
+    {
+        var item = NavView.MenuItems.OfType<NavigationViewItem>().FirstOrDefault(i => i.Tag as string == tag);
+        if (item == null) return;
+
+        _selectionChangeIsProgrammatic = true;
+        NavView.SelectedItem = item;
+        _selectionChangeIsProgrammatic = false;
+        Navigate(tag, parameter);
+    }
+
+    private void Navigate(string? tag, object? parameterOverride)
+    {
+        var target = TargetFor(tag);
         if (target == null) return;
 
-        // Pas de ré-navigation si on clique sur la page déjà affichée
-        if (ContentFrame.CurrentSourcePageType == target.Value.Page && Equals(ContentFrame.Tag, item.Tag)) return;
-        ContentFrame.Tag = item.Tag;
-        ContentFrame.Navigate(target.Value.Page, target.Value.Parameter, new EntranceNavigationTransitionInfo());
+        var parameter = parameterOverride ?? target.Value.Parameter;
+        // Même page déjà affichée avec les mêmes réglages : rien à faire
+        if (parameterOverride == null && ContentFrame.CurrentSourcePageType == target.Value.Page && Equals(ContentFrame.Tag, tag)) return;
+
+        ContentFrame.Tag = tag;
+        ContentFrame.Navigate(target.Value.Page, parameter, new EntranceNavigationTransitionInfo());
     }
 
     private async void NavView_ItemInvoked(NavigationView sender, NavigationViewItemInvokedEventArgs args)

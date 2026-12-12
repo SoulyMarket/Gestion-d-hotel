@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="HotelBooking_Admin.Pages.DashboardPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="using:HotelBooking.Core.Models"
+    xmlns:fmt="using:HotelBooking_Admin.Helpers"
+    xmlns:ctl="using:HotelBooking_Admin.Controls">
+
+    <Page.Resources>
+        <Style x:Key="StatValueStyle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource HeadingFontFamily}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="34" />
+        </Style>
+
+        <!-- Une ligne de réservation dans les listes d'alertes -->
+        <DataTemplate x:Key="AlertRow" x:DataType="models:Booking">
+            <Grid ColumnSpacing="10" Padding="0,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Border Background="{ThemeResource ControlFillColorSecondaryBrush}" CornerRadius="4" Padding="8,2" VerticalAlignment="Center">
+                    <TextBlock Text="{x:Bind Room.Number}" FontWeight="Bold" />
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{x:Bind Client.FullName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{x:Bind Reference}" FontSize="12" FontFamily="Consolas" Style="{StaticResource MutedTextStyle}" />
+                </StackPanel>
+                <Border Grid.Column="2" CornerRadius="10" Padding="8,2" VerticalAlignment="Center"
+                        Background="{x:Bind fmt:Fmt.StatusTint(Status)}">
+                    <TextBlock Text="{x:Bind fmt:Fmt.Status(Status)}" FontSize="12" FontWeight="SemiBold" />
+                </Border>
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="UnpaidRow" x:DataType="models:Booking">
+            <Grid ColumnSpacing="10" Padding="0,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{x:Bind Client.FullName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{x:Bind Reference}" FontSize="12" FontFamily="Consolas" Style="{StaticResource MutedTextStyle}" />
+                </StackPanel>
+                <Border Grid.Column="1" CornerRadius="10" Padding="8,2" VerticalAlignment="Center"
+                        Background="{x:Bind fmt:Fmt.BalanceTint(Balance)}">
+                    <TextBlock Text="{x:Bind fmt:Fmt.Money(Balance)}" FontSize="12" FontWeight="SemiBold" />
+                </Border>
+            </Grid>
+        </DataTemplate>
+    </Page.Resources>
+
+    <ScrollViewer>
+        <StackPanel Padding="32,24,32,32" Spacing="20">
+
+            <!-- En-tête -->
+            <StackPanel x:Name="HeaderBlock">
+                <TextBlock Text="TABLEAU DE BORD" Style="{StaticResource EyebrowTextStyle}" />
+                <TextBlock x:Name="GreetingText" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock x:Name="DateText" Style="{StaticResource MutedTextStyle}" />
+            </StackPanel>
+
+            <InfoBar x:Name="MessageBar" IsOpen="False" />
+
+            <!-- Indicateurs clés -->
+            <Grid ColumnSpacing="16" x:Name="StatsRow">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Taux d'occupation (cette nuit)" Style="{StaticResource MutedTextStyle}" />
+                        <TextBlock x:Name="OccupancyText" Style="{StaticResource StatValueStyle}" Text="–" />
+                        <ProgressBar x:Name="OccupancyBar" Minimum="0" Maximum="100" />
+                        <TextBlock x:Name="OccupancyDetail" FontSize="12" Style="{StaticResource MutedTextStyle}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource CardStyle}">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Encaissé ce mois-ci" Style="{StaticResource MutedTextStyle}" />
+                        <TextBlock x:Name="MonthRevenueText" Style="{StaticResource StatValueStyle}" Text="–" />
+                        <TextBlock Text="Somme des paiements du mois" FontSize="12" Style="{StaticResource MutedTextStyle}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Chiffre d'affaires total" Style="{StaticResource MutedTextStyle}" />
+                        <TextBlock x:Name="TotalRevenueText" Style="{StaticResource StatValueStyle}" Text="–" />
+                        <TextBlock Text="Tous les paiements encaissés" FontSize="12" Style="{StaticResource MutedTextStyle}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="3" Style="{StaticResource CardStyle}">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Réservations en attente" Style="{StaticResource MutedTextStyle}" />
+                        <TextBlock x:Name="PendingText" Style="{StaticResource StatValueStyle}" Text="–" />
+                        <HyperlinkButton Content="Voir les réservations" Padding="0" Click="GoBookings_Click" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Graphiques -->
+            <Grid ColumnSpacing="16" x:Name="ChartsRow">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="Réservations par mois" Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock Text="Arrivées des 6 derniers mois (hors annulées)" FontSize="12" Style="{StaticResource MutedTextStyle}" />
+                        <ctl:BarChart x:Name="BookingsChart" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource CardStyle}">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="Encaissements par mois" Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock Text="Paiements reçus sur les 6 derniers mois (€)" FontSize="12" Style="{StaticResource MutedTextStyle}" />
+                        <ctl:BarChart x:Name="RevenueChart" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Alertes -->
+            <Grid ColumnSpacing="16" x:Name="AlertsRow">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel Spacing="8">
+                        <Grid>
+                            <TextBlock Text="Arrivées aujourd'hui" Style="{StaticResource SectionTitleStyle}" />
+                            <HyperlinkButton Content="Voir tout" HorizontalAlignment="Right" Padding="0" Click="GoArrivals_Click" />
+                        </Grid>
+                        <ItemsControl x:Name="ArrivalsList" ItemTemplate="{StaticResource AlertRow}" />
+                        <TextBlock x:Name="ArrivalsEmpty" Text="Aucune arrivée prévue aujourd'hui." Style="{StaticResource MutedTextStyle}" Visibility="Collapsed" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Style="{StaticResource CardStyle}">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Départs aujourd'hui" Style="{StaticResource SectionTitleStyle}" />
+                        <ItemsControl x:Name="DeparturesList" ItemTemplate="{StaticResource AlertRow}" />
+                        <TextBlock x:Name="DeparturesEmpty" Text="Aucun départ prévu aujourd'hui." Style="{StaticResource MutedTextStyle}" Visibility="Collapsed" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                    <StackPanel Spacing="8">
+                        <Grid>
+                            <TextBlock Text="Réservations impayées" Style="{StaticResource SectionTitleStyle}" />
+                            <HyperlinkButton Content="Voir tout" HorizontalAlignment="Right" Padding="0" Click="GoUnpaid_Click" />
+                        </Grid>
+                        <TextBlock x:Name="UnpaidSummary" FontWeight="SemiBold" />
+                        <ItemsControl x:Name="UnpaidList" ItemTemplate="{StaticResource UnpaidRow}" />
+                        <TextBlock x:Name="UnpaidEmpty" Text="Toutes les réservations sont soldées." Style="{StaticResource MutedTextStyle}" Visibility="Collapsed" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</Page>
