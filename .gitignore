@@ -482,7 +482,6 @@ $RECYCLE.BIN/
 *.swp
 
 # Local tooling / secrets
-.claude/
 .agents/
 skills-lock.json
 .env
