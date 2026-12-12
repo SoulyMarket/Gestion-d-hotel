@@ -20,6 +20,7 @@ public static class LoggingSetup
             .WriteTo.File(path,
                 rollingInterval: RollingInterval.Day,
                 retainedFileCountLimit: 14,
+                encoding: new System.Text.UTF8Encoding(true), // avec BOM : les accents s'affichent bien dans tous les éditeurs Windows
                 outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff} [{Level:u3}] {Message:lj}{NewLine}{Exception}")
             .CreateLogger();
 

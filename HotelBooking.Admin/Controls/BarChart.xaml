@@ -7,7 +7,7 @@
     <UserControl.Resources>
         <!-- Barre : couleur d'accent du thème (bleu pétrole en clair, version éclaircie en sombre) -->
         <Style x:Key="BarStyle" TargetType="Border">
-            <Setter Property="Background" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+            <Setter Property="Background" Value="{ThemeResource ChartBarBrush}" />
             <Setter Property="CornerRadius" Value="4,4,0,0" />
             <Setter Property="Width" Value="36" />
         </Style>

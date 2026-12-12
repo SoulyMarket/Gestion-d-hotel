@@ -80,7 +80,7 @@
                         <TextBlock Text="Taux d'occupation (cette nuit)" Style="{StaticResource MutedTextStyle}" />
                         <TextBlock x:Name="OccupancyText" Style="{StaticResource StatValueStyle}" Text="–" />
                         <ProgressBar x:Name="OccupancyBar" Minimum="0" Maximum="100" />
-                        <TextBlock x:Name="OccupancyDetail" FontSize="12" Style="{StaticResource MutedTextStyle}" />
+                        <TextBlock x:Name="OccupancyDetail" FontSize="12" TextWrapping="Wrap" Style="{StaticResource MutedTextStyle}" />
                     </StackPanel>
                 </Border>
                 <Border Grid.Column="1" Style="{StaticResource CardStyle}">

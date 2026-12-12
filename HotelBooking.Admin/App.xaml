@@ -95,16 +95,19 @@
             <!-- Couleurs de la marque par thème : l'or sert à la décoration, une version adaptée sert au texte -->
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="ChartBarBrush" Color="#1F6F78" />
                     <SolidColorBrush x:Key="BrandGoldBrush" Color="#B8893B" />
                     <SolidColorBrush x:Key="BrandGoldTextBrush" Color="#7A5818" />
                     <SolidColorBrush x:Key="PageBackgroundBrush" Color="#F6F1E7" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="ChartBarBrush" Color="#4A9CA4" />
                     <SolidColorBrush x:Key="BrandGoldBrush" Color="#B8893B" />
                     <SolidColorBrush x:Key="BrandGoldTextBrush" Color="#E6C987" />
                     <SolidColorBrush x:Key="PageBackgroundBrush" Color="#101C21" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="HighContrast">
+                    <SolidColorBrush x:Key="ChartBarBrush" Color="{ThemeResource SystemColorHighlightColor}" />
                     <SolidColorBrush x:Key="BrandGoldBrush" Color="{ThemeResource SystemColorHighlightColor}" />
                     <SolidColorBrush x:Key="BrandGoldTextBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
                     <SolidColorBrush x:Key="PageBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />

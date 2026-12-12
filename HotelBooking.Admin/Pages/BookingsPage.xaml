@@ -11,19 +11,23 @@
         <DataTemplate x:Key="BookingRow" x:DataType="models:Booking">
             <Grid ColumnSpacing="8">
                 <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2.1*" />
                     <ColumnDefinition Width="1.7*" />
-                    <ColumnDefinition Width="1.8*" />
                     <ColumnDefinition Width="0.9*" />
-                    <ColumnDefinition Width="2.3*" />
-                    <ColumnDefinition Width="1.2*" />
+                    <ColumnDefinition Width="2.4*" />
+                    <ColumnDefinition Width="1.3*" />
                     <ColumnDefinition Width="1.1*" />
                     <ColumnDefinition Width="1.1*" />
                     <ColumnDefinition Width="96" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="{x:Bind Reference}" FontFamily="Consolas" FontSize="13" VerticalAlignment="Center" Margin="8,0" />
+                <TextBlock Text="{x:Bind Reference}" FontFamily="Consolas" FontSize="12" VerticalAlignment="Center" Margin="8,0" />
                 <TextBlock Grid.Column="1" Text="{x:Bind Client.FullName}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                 <TextBlock Grid.Column="2" Text="{x:Bind Room.Number}" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="3" Text="{x:Bind fmt:Fmt.Stay(CheckIn, CheckOut)}" VerticalAlignment="Center" />
+                <!-- Séjour sur deux lignes : dates + nombre de nuits -->
+                <StackPanel Grid.Column="3" VerticalAlignment="Center">
+                    <TextBlock Text="{x:Bind fmt:Fmt.DateRange(CheckIn, CheckOut)}" FontSize="13" />
+                    <TextBlock Text="{x:Bind fmt:Fmt.NightsText(CheckIn, CheckOut)}" FontSize="12" Style="{StaticResource MutedTextStyle}" />
+                </StackPanel>
                 <Border Grid.Column="4" CornerRadius="10" Padding="8,2" HorizontalAlignment="Left" VerticalAlignment="Center"
                         Background="{x:Bind fmt:Fmt.StatusTint(Status)}">
                     <TextBlock Text="{x:Bind fmt:Fmt.Status(Status)}" FontSize="12" FontWeight="SemiBold" />
@@ -105,11 +109,11 @@
 
         <Grid Grid.Row="3" x:Name="HeaderRow" ColumnSpacing="8" Padding="8,0">
             <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2.1*" />
                 <ColumnDefinition Width="1.7*" />
-                <ColumnDefinition Width="1.8*" />
                 <ColumnDefinition Width="0.9*" />
-                <ColumnDefinition Width="2.3*" />
-                <ColumnDefinition Width="1.2*" />
+                <ColumnDefinition Width="2.4*" />
+                <ColumnDefinition Width="1.3*" />
                 <ColumnDefinition Width="1.1*" />
                 <ColumnDefinition Width="1.1*" />
                 <ColumnDefinition Width="96" />

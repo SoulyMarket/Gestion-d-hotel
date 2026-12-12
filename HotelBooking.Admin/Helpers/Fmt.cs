@@ -19,8 +19,12 @@ public static class Fmt
     public static string Date(DateOnly d) => d.ToString("dd/MM/yyyy", Fr);
     public static string DateTimeText(DateTime d) => d.ToString("dd/MM/yyyy HH:mm", Fr);
     public static string DateShort(DateTime d) => d.ToString("dd/MM/yyyy", Fr);
-    public static string Stay(DateOnly checkIn, DateOnly checkOut) =>
-        $"{checkIn:dd/MM/yyyy} → {checkOut:dd/MM/yyyy}  ({checkOut.DayNumber - checkIn.DayNumber} n)";
+    public static string DateRange(DateOnly checkIn, DateOnly checkOut) => $"{checkIn:dd/MM/yyyy} → {checkOut:dd/MM/yyyy}";
+    public static string NightsText(DateOnly checkIn, DateOnly checkOut)
+    {
+        var nights = checkOut.DayNumber - checkIn.DayNumber;
+        return $"{nights} nuit{(nights > 1 ? "s" : "")}";
+    }
     public static string BalanceText(decimal balance) => balance > 0 ? Money(balance) : "Soldé";
 
     public static string Status(BookingStatus s) => s.ToFrench();
