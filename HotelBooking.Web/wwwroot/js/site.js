@@ -1,42 +1,170 @@
 // Petits comportements interactifs du site (Alpine.js + AOS). Pas de framework SPA.
 
-// ---------- Utilitaires de dates (format AAAA-MM-JJ, heure locale) ----------
-const toIso = (d) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-
+// ---------- Utilitaires de dates (format AAAA-MM-JJ, heure locale : on évite les décalages de fuseau) ----------
+const pad = (n) => String(n).padStart(2, "0");
+const isoOf = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`; // m = mois 0-11
+const toIso = (d) => isoOf(d.getFullYear(), d.getMonth(), d.getDate());
+const parseIso = (iso) => {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, m - 1, d);
+};
 const addDays = (iso, n) => {
-  const d = new Date(iso + "T00:00:00");
+  const d = parseIso(iso);
   d.setDate(d.getDate() + n);
   return toIso(d);
 };
+const daysBetween = (from, to) => Math.round((parseIso(to) - parseIso(from)) / 86400000);
 
 const euro = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
+const longDate = new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+const monthName = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" });
+const fullDate = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
 document.addEventListener("alpine:init", () => {
   /**
-   * Sélecteur de dates arrivée / départ : le départ est toujours après l'arrivée,
-   * et on affiche en direct le nombre de nuits et le prix total.
+   * Calendrier de séjour (arrivée → départ) en français, aux couleurs du site.
+   * - on choisit d'abord l'arrivée puis le départ (le départ est toujours après l'arrivée) ;
+   * - le nombre de nuits et le prix total se calculent en direct ;
+   * - les valeurs sont envoyées au serveur par des champs cachés (arrivee / depart, au format AAAA-MM-JJ).
    */
   Alpine.data("stayDates", (init = {}) => ({
     checkIn: init.checkIn || "",
     checkOut: init.checkOut || "",
     price: init.price || 0,
     today: toIso(new Date()),
+    open: false,
+    step: "in", // quelle date on est en train de choisir : "in" (arrivée) ou "out" (départ)
+    hover: "", // date survolée (aperçu de la plage)
+    error: "",
+    view: { y: 0, m: 0 }, // premier mois affiché
 
-    get minOut() {
-      return addDays(this.checkIn || this.today, 1);
+    init() {
+      const base = parseIso(this.checkIn || this.today);
+      this.view = { y: base.getFullYear(), m: base.getMonth() };
+    },
+
+    // ----- Affichage -----
+    fmt(iso) {
+      return iso ? longDate.format(parseIso(iso)) : ""; // Alpine évalue aussi les textes masqués : une date vide ne doit pas planter
     },
     get nights() {
-      if (!this.checkIn || !this.checkOut) return 0;
-      const diff = (new Date(this.checkOut) - new Date(this.checkIn)) / 86400000;
-      return diff > 0 ? Math.round(diff) : 0;
+      return this.checkIn && this.checkOut ? Math.max(0, daysBetween(this.checkIn, this.checkOut)) : 0;
     },
     get total() {
       return euro.format(this.nights * this.price);
     },
-    onCheckInChange() {
-      // Si le départ n'est plus valide, on le décale au lendemain de l'arrivée
-      if (!this.checkOut || this.checkOut <= this.checkIn) this.checkOut = addDays(this.checkIn, 1);
+    get hint() {
+      if (this.nights > 0) return `${this.nights} nuit${this.nights > 1 ? "s" : ""} sélectionnée${this.nights > 1 ? "s" : ""}`;
+      return this.step === "in" ? "Choisissez votre date d'arrivée" : "Choisissez votre date de départ";
+    },
+
+    // ----- Ouverture / fermeture -----
+    openFor(step) {
+      this.step = step === "out" && this.checkIn ? "out" : "in";
+      this.error = "";
+      const focus = parseIso(this.step === "out" ? this.checkIn : this.checkIn || this.today);
+      this.view = { y: focus.getFullYear(), m: focus.getMonth() };
+      this.open = true;
+    },
+    close() {
+      this.open = false;
+      this.hover = "";
+    },
+
+    // ----- Navigation entre les mois -----
+    get canGoBack() {
+      const t = parseIso(this.today);
+      return this.view.y > t.getFullYear() || (this.view.y === t.getFullYear() && this.view.m > t.getMonth());
+    },
+    shift(delta) {
+      const d = new Date(this.view.y, this.view.m + delta, 1);
+      this.view = { y: d.getFullYear(), m: d.getMonth() };
+    },
+
+    /** Les deux mois affichés : titre + cases (null = case vide avant le 1er du mois, semaine commençant le lundi). */
+    get months() {
+      return [0, 1].map((offset) => {
+        const first = new Date(this.view.y, this.view.m + offset, 1);
+        const y = first.getFullYear();
+        const m = first.getMonth();
+        const lead = (first.getDay() + 6) % 7;
+        const count = new Date(y, m + 1, 0).getDate();
+        const cells = Array.from({ length: lead }, () => null);
+        for (let d = 1; d <= count; d++) cells.push({ iso: isoOf(y, m, d), day: d });
+        const title = monthName.format(first);
+        return { title: title.charAt(0).toUpperCase() + title.slice(1), cells };
+      });
+    },
+
+    // ----- Choix d'une date -----
+    isDisabled(iso) {
+      return iso < this.today;
+    },
+    pick(iso) {
+      if (this.isDisabled(iso)) return;
+
+      if (this.step === "in" || !this.checkIn || iso <= this.checkIn) {
+        // Nouvelle arrivée : on repart de zéro pour le départ
+        this.checkIn = iso;
+        this.checkOut = "";
+        this.step = "out";
+        return;
+      }
+      this.checkOut = iso;
+      this.step = "in";
+      this.error = "";
+      this.close();
+      this.notifyChange();
+    },
+    clear() {
+      this.checkIn = "";
+      this.checkOut = "";
+      this.step = "in";
+      this.notifyChange(true);
+    },
+    /** Prévient le formulaire parent (les filtres de la liste des chambres se rechargent sur "change"). */
+    notifyChange(force = false) {
+      if (!force && !(this.checkIn && this.checkOut)) return;
+      this.$nextTick(() => this.$root.dispatchEvent(new Event("change", { bubbles: true })));
+    },
+    /** Empêche l'envoi d'un formulaire de réservation sans dates et ouvre le calendrier. */
+    submitCheck(e) {
+      if (this.checkIn && this.checkOut) return;
+      e.preventDefault();
+      this.openFor(this.checkIn ? "out" : "in");
+      this.error = "Choisissez vos dates d'arrivée et de départ.";
+    },
+
+    // ----- Style des jours -----
+    ariaDay(iso) {
+      return fullDate.format(parseIso(iso));
+    },
+    dayClass(iso) {
+      const rangeEnd = this.checkOut || (this.step === "out" && this.hover > this.checkIn ? this.hover : "");
+      const isStart = iso === this.checkIn;
+      const isEnd = iso === this.checkOut;
+      const inRange = this.checkIn && rangeEnd && iso > this.checkIn && iso < rangeEnd;
+      const base = "relative h-10 w-full text-sm font-semibold transition-colors duration-150 ";
+
+      if (this.isDisabled(iso)) return base + "cursor-not-allowed text-muted/40 line-through rounded-full";
+      if (isStart || isEnd) return base + "cursor-pointer rounded-full bg-petrol text-white shadow-sm";
+      if (inRange) return base + "cursor-pointer bg-sand-dark/70 text-petrol rounded-none";
+      const isToday = iso === this.today ? " ring-1 ring-gold" : "";
+      return base + "cursor-pointer rounded-full text-ink hover:bg-sand-dark" + isToday;
+    },
+  }));
+
+  /** Compteur de personnes (− / +) : remplace une liste déroulante pour un petit nombre. */
+  Alpine.data("stepper", (value = 2, min = 1, max = 5) => ({
+    value,
+    min,
+    max,
+    change(delta) {
+      const next = Math.min(this.max, Math.max(this.min, this.value + delta));
+      if (next === this.value) return;
+      this.value = next;
+      // Prévient le formulaire parent (filtres de la liste des chambres)
+      this.$nextTick(() => this.$refs.field.dispatchEvent(new Event("change", { bubbles: true })));
     },
   }));
 

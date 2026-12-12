@@ -1,0 +1,78 @@
+@* Champs Arrivée / Départ + calendrier déroulant.
+   À placer dans un élément `relative` portant x-data="stayDates(...)" (voir _SearchForm, Rooms/Index, Rooms/Details).
+   Modèle : (préfixe des identifiants HTML, mode compact = un seul mois, pour les colonnes étroites). *@
+@model (string Prefix, bool Compact)
+@{
+    var secondMonth = Model.Compact ? "hidden" : "hidden md:block";
+    var monthsGrid = Model.Compact ? "" : "md:grid-cols-2";
+    var popoverSize = Model.Compact ? "left-0 right-0" : "left-0 right-0 md:right-auto md:w-[41rem]";
+}
+
+<div>
+    <label for="@(Model.Prefix)-in" class="label">Arrivée</label>
+    <button type="button" id="@(Model.Prefix)-in" class="input flex h-12 items-center gap-2.5 text-left"
+            x-on:click="open && step === 'in' ? close() : openFor('in')"
+            aria-haspopup="dialog" x-bind:aria-expanded="open && step === 'in'">
+        <span class="text-petrol">@Icons.Svg("calendar", "h-5 w-5 shrink-0")</span>
+        <span class="truncate" x-text="checkIn ? fmt(checkIn) : 'Choisir une date'" x-bind:class="checkIn ? '' : 'text-muted/70'"></span>
+    </button>
+    <input type="hidden" name="arrivee" value="@ViewData["CheckIn"]" x-bind:value="checkIn" />
+</div>
+
+<div>
+    <label for="@(Model.Prefix)-out" class="label">Départ</label>
+    <button type="button" id="@(Model.Prefix)-out" class="input flex h-12 items-center gap-2.5 text-left"
+            x-on:click="open && step === 'out' ? close() : openFor('out')"
+            aria-haspopup="dialog" x-bind:aria-expanded="open && step === 'out'">
+        <span class="text-petrol">@Icons.Svg("calendar", "h-5 w-5 shrink-0")</span>
+        <span class="truncate" x-text="checkOut ? fmt(checkOut) : 'Choisir une date'" x-bind:class="checkOut ? '' : 'text-muted/70'"></span>
+    </button>
+    <input type="hidden" name="depart" value="@ViewData["CheckOut"]" x-bind:value="checkOut" />
+</div>
+
+<div x-show="open" x-cloak
+     x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0"
+     x-transition:leave="transition ease-in duration-100" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
+     class="absolute top-full z-40 mt-2 rounded-2xl border border-sand-dark bg-white p-4 text-ink shadow-2xl shadow-petrol/20 @popoverSize"
+     role="dialog" aria-label="Choisir les dates du séjour" x-on:mouseleave="hover = ''">
+
+    <div class="mb-3 flex items-center justify-between gap-2">
+        <button type="button" class="grid h-10 w-10 place-items-center rounded-full text-petrol transition hover:bg-sand-dark disabled:cursor-not-allowed disabled:opacity-30"
+                x-on:click="shift(-1)" x-bind:disabled="!canGoBack" aria-label="Mois précédent">@Icons.Svg("chevron-left", "h-5 w-5")</button>
+        <p class="text-center text-sm font-semibold text-muted" aria-live="polite" x-text="hint"></p>
+        <button type="button" class="grid h-10 w-10 place-items-center rounded-full text-petrol transition hover:bg-sand-dark"
+                x-on:click="shift(1)" aria-label="Mois suivant">@Icons.Svg("chevron-right", "h-5 w-5")</button>
+    </div>
+
+    <div class="grid gap-x-8 gap-y-4 @monthsGrid">
+        <template x-for="(month, mi) in months" x-bind:key="mi">
+            <div x-bind:class="mi === 1 ? '@secondMonth' : ''">
+                <p class="mb-2 text-center font-display text-lg font-semibold text-petrol" x-text="month.title"></p>
+                <div class="grid grid-cols-7 text-center text-xs font-bold uppercase tracking-wider text-muted" aria-hidden="true">
+                    <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+                </div>
+                <div class="mt-1 grid grid-cols-7 gap-y-1">
+                    <template x-for="(c, ci) in month.cells" x-bind:key="ci">
+                        <div class="h-10">
+                            <template x-if="c">
+                                <button type="button" x-text="c.day" x-bind:class="dayClass(c.iso)"
+                                        x-bind:disabled="isDisabled(c.iso)" x-bind:aria-label="ariaDay(c.iso)"
+                                        x-bind:aria-pressed="c.iso === checkIn || c.iso === checkOut"
+                                        x-on:click="pick(c.iso)" x-on:mouseenter="hover = c.iso"></button>
+                            </template>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </template>
+    </div>
+
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-sand-dark pt-3">
+        <p class="text-sm font-semibold text-red-700" x-show="error" x-cloak x-text="error" role="alert"></p>
+        <span class="text-sm text-muted" x-show="!error && nights > 0" x-cloak x-text="fmt(checkIn) + ' → ' + fmt(checkOut)"></span>
+        <div class="ml-auto flex items-center gap-2">
+            <button type="button" class="min-h-10 rounded-full px-4 text-sm font-semibold text-petrol hover:bg-sand-dark" x-on:click="clear()">Effacer</button>
+            <button type="button" class="btn-primary !min-h-10 !px-5 !py-1.5 text-sm" x-on:click="close()">Fermer</button>
+        </div>
+    </div>
+</div>

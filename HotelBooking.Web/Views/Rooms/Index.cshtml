@@ -15,27 +15,13 @@
 
 <div class="container-page py-10">
     @* Les filtres rechargent la liste avec fetch (Alpine) ; sans JavaScript, le bouton "Filtrer" envoie le formulaire. *@
-    <form id="filtres" method="get" action="/chambres" class="rounded-2xl border border-sand-dark bg-white p-5 shadow-sm"
+    <form id="filtres" method="get" action="/chambres" class="relative z-30 rounded-2xl border border-sand-dark bg-white p-5 shadow-sm"
           x-data="roomFilters"
           x-on:submit.prevent="refresh($el)" x-on:change="refresh($el)">
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5 lg:items-end" x-data='stayDates(@Json.Serialize(init))'>
-            <div>
-                <label for="f-arrivee" class="label">Arrivée</label>
-                <input id="f-arrivee" name="arrivee" type="date" class="input" x-model="checkIn" x-bind:min="today" x-on:change="onCheckInChange()" />
-            </div>
-            <div>
-                <label for="f-depart" class="label">Départ</label>
-                <input id="f-depart" name="depart" type="date" class="input" x-model="checkOut" x-bind:min="minOut" />
-            </div>
-            <div>
-                <label for="f-personnes" class="label">Personnes</label>
-                <select id="f-personnes" name="personnes" class="input">
-                    @for (var i = 1; i <= 5; i++)
-                    {
-                        <option value="@i" selected="@(s.Guests == i)">@i @(i == 1 ? "personne" : "personnes")</option>
-                    }
-                </select>
-            </div>
+        <div class="relative grid gap-4 sm:grid-cols-2 lg:grid-cols-5 lg:items-end" x-data='stayDates(@Json.Serialize(init))'
+             x-on:click.outside="close()" x-on:keydown.escape="close()">
+            @await Html.PartialAsync("_DateRange", ("f", false))
+            @await Html.PartialAsync("_Stepper", ("f-p", s.Guests, 5))
             <div>
                 <label for="f-type" class="label">Type de chambre</label>
                 <select id="f-type" name="type" class="input">
