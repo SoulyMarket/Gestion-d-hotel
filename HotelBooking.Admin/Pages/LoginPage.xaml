@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="HotelBooking_Admin.Pages.LoginPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Loaded="Page_Loaded">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.1*" />
+            <ColumnDefinition Width="1*" MinWidth="420" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Panneau de marque : photo + voile bleu pétrole (couleurs fixes : texte blanc sur image, quel que soit le thème) -->
+        <Grid x:Name="BrandPanel">
+            <Image Source="ms-appx:///Assets/login.jpg" Stretch="UniformToFill" />
+            <Rectangle>
+                <Rectangle.Fill>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#CC0A2B36" Offset="0" />
+                        <GradientStop Color="#880A2B36" Offset="0.45" />
+                        <GradientStop Color="#EE0A2B36" Offset="1" />
+                    </LinearGradientBrush>
+                </Rectangle.Fill>
+            </Rectangle>
+            <StackPanel VerticalAlignment="Bottom" Margin="56,0,56,64" Spacing="10">
+                <TextBlock Text="BACK-OFFICE" FontSize="13" FontWeight="Bold" CharacterSpacing="160"
+                           Foreground="#E6C987" />
+                <TextBlock Text="Hôtel Azur" FontSize="52" Foreground="White"
+                           FontFamily="{StaticResource HeadingFontFamily}" FontWeight="SemiBold" />
+                <TextBlock Text="Gérez les réservations, les chambres et les paiements de l'hôtel."
+                           FontSize="16" Foreground="#E6FFFFFF" TextWrapping="Wrap" MaxWidth="440"
+                           HorizontalAlignment="Left" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Formulaire -->
+        <Grid Grid.Column="1" Background="{ThemeResource PageBackgroundBrush}">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="360" Spacing="18">
+                <TextBlock Text="Connexion" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Text="Réservé aux administrateurs et aux employés."
+                           Style="{StaticResource MutedTextStyle}" />
+
+                <InfoBar x:Name="ErrorBar" IsOpen="False" IsClosable="False" Severity="Error"
+                         Title="Connexion impossible" />
+
+                <StackPanel x:Name="DbStatus" Orientation="Horizontal" Spacing="12" Visibility="Collapsed">
+                    <ProgressRing IsActive="True" Width="22" Height="22" />
+                    <TextBlock Text="Connexion à la base de données…" VerticalAlignment="Center"
+                               Style="{StaticResource MutedTextStyle}" />
+                </StackPanel>
+
+                <StackPanel x:Name="Form" Spacing="16">
+                    <TextBox x:Name="EmailBox" Header="Adresse e-mail" PlaceholderText="nom@hotel.com"
+                             InputScope="EmailSmtpAddress" KeyDown="Field_KeyDown" />
+                    <PasswordBox x:Name="PasswordBox" Header="Mot de passe" KeyDown="Field_KeyDown" />
+                    <Button x:Name="LoginButton" Content="Se connecter" Style="{StaticResource AccentButtonStyle}"
+                            HorizontalAlignment="Stretch" Height="40" Click="Login_Click" />
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Page>

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Application
     x:Class="HotelBooking_Admin.App"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -8,9 +8,108 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
-                <!-- Other merged dictionaries here -->
             </ResourceDictionary.MergedDictionaries>
-            <!-- Other app resources here -->
+
+            <!-- ===== Palette de l'hôtel (mêmes valeurs que le site web : voir HotelBooking.Core/Brand.cs) ===== -->
+            <!-- La couleur d'accentuation du système est remplacée par le bleu pétrole : boutons, sélection, focus... -->
+            <Color x:Key="SystemAccentColor">#0E3B4A</Color>
+            <Color x:Key="SystemAccentColorLight1">#1F6F78</Color>
+            <Color x:Key="SystemAccentColorLight2">#4A9CA4</Color>
+            <Color x:Key="SystemAccentColorLight3">#7CBFC5</Color>
+            <Color x:Key="SystemAccentColorDark1">#0A2B36</Color>
+            <Color x:Key="SystemAccentColorDark2">#071F27</Color>
+            <Color x:Key="SystemAccentColorDark3">#04151A</Color>
+
+            <!-- Polices : Karla pour le texte, Playfair Display pour les titres (fichiers dans Assets/Fonts) -->
+            <FontFamily x:Key="BodyFontFamily">ms-appx:///Assets/Fonts/Karla-Regular.ttf#Karla</FontFamily>
+            <FontFamily x:Key="ContentControlThemeFontFamily">ms-appx:///Assets/Fonts/Karla-Regular.ttf#Karla</FontFamily>
+            <FontFamily x:Key="HeadingFontFamily">ms-appx:///Assets/Fonts/PlayfairDisplay-SemiBold.ttf#Playfair Display</FontFamily>
+
+            <!-- Les TextBlock n'utilisent pas ContentControlThemeFontFamily : on leur applique Karla par un style implicite -->
+            <Style TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="{StaticResource BodyFontFamily}" />
+            </Style>
+
+            <!-- ===== Styles réutilisables ===== -->
+            <Style x:Key="PageTitleStyle" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="{StaticResource HeadingFontFamily}" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="FontSize" Value="30" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+            </Style>
+
+            <Style x:Key="SectionTitleStyle" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="{StaticResource HeadingFontFamily}" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="FontSize" Value="20" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+            </Style>
+
+            <Style x:Key="MutedTextStyle" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            </Style>
+
+            <Style x:Key="EyebrowTextStyle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="CharacterSpacing" Value="120" />
+                <Setter Property="Foreground" Value="{ThemeResource BrandGoldTextBrush}" />
+            </Style>
+
+            <!-- Carte : fond de carte Fluent, bordure fine, coins arrondis -->
+            <Style x:Key="CardStyle" TargetType="Border">
+                <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Padding" Value="16" />
+            </Style>
+
+            <!-- En-têtes de colonnes cliquables (tri) -->
+            <Style x:Key="TableHeaderButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Padding" Value="8,4" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="HorizontalAlignment" Value="Left" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            </Style>
+
+            <Style x:Key="TableHeaderTextStyle" TargetType="TextBlock">
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="Margin" Value="8,0" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            </Style>
+
+            <!-- Lignes de tableau : occupent toute la largeur -->
+            <Style x:Key="TableRowStyle" TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="MinHeight" Value="52" />
+                <Setter Property="Padding" Value="8,0" />
+                <Setter Property="Margin" Value="0,2" />
+                <Setter Property="CornerRadius" Value="6" />
+            </Style>
+
+            <!-- Couleurs de la marque par thème : l'or sert à la décoration, une version adaptée sert au texte -->
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="BrandGoldBrush" Color="#B8893B" />
+                    <SolidColorBrush x:Key="BrandGoldTextBrush" Color="#7A5818" />
+                    <SolidColorBrush x:Key="PageBackgroundBrush" Color="#F6F1E7" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="BrandGoldBrush" Color="#B8893B" />
+                    <SolidColorBrush x:Key="BrandGoldTextBrush" Color="#E6C987" />
+                    <SolidColorBrush x:Key="PageBackgroundBrush" Color="#101C21" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="HighContrast">
+                    <SolidColorBrush x:Key="BrandGoldBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+                    <SolidColorBrush x:Key="BrandGoldTextBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+                    <SolidColorBrush x:Key="PageBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

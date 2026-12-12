@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentDialog
+    x:Class="HotelBooking_Admin.Dialogs.UserDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    PrimaryButtonText="Enregistrer"
+    CloseButtonText="Annuler"
+    DefaultButton="Primary">
+
+    <!-- Formulaire utilisateur (client, employé ou administrateur) -->
+    <StackPanel Spacing="14" Width="420">
+        <InfoBar x:Name="ErrorBar" IsOpen="False" IsClosable="False" Severity="Error" />
+
+        <TextBox x:Name="NameBox" Header="Nom complet" />
+        <TextBox x:Name="EmailBox" Header="Adresse e-mail" InputScope="EmailSmtpAddress" />
+        <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="PhoneBox" Header="Téléphone" InputScope="TelephoneNumber" />
+            <ComboBox x:Name="RoleBox" Grid.Column="1" Header="Rôle" HorizontalAlignment="Stretch">
+                <ComboBoxItem Content="Employé" Tag="Employee" />
+                <ComboBoxItem Content="Administrateur" Tag="Admin" />
+            </ComboBox>
+        </Grid>
+        <TextBox x:Name="AddressBox" Header="Adresse" />
+        <PasswordBox x:Name="PasswordBox" Header="Mot de passe" />
+        <TextBlock x:Name="PasswordHint" Style="{StaticResource MutedTextStyle}" FontSize="12" TextWrapping="Wrap" />
+        <ToggleSwitch x:Name="ActiveSwitch" Header="Compte actif" OnContent="Actif" OffContent="Désactivé (connexion impossible)" IsOn="True" />
+    </StackPanel>
+</ContentDialog>

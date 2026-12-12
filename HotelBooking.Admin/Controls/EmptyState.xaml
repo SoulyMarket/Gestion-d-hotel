@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="HotelBooking_Admin.Controls.EmptyState"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- État vide : s'affiche quand une liste ne contient aucun élément -->
+    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8" Padding="0,40">
+        <FontIcon x:Name="Icon" Glyph="&#xE721;" FontSize="40"
+                  Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+        <TextBlock x:Name="TitleText" HorizontalAlignment="Center"
+                   Style="{StaticResource SectionTitleStyle}" />
+        <TextBlock x:Name="MessageText" HorizontalAlignment="Center" TextAlignment="Center"
+                   TextWrapping="Wrap" MaxWidth="420" Style="{StaticResource MutedTextStyle}" />
+    </StackPanel>
+</UserControl>

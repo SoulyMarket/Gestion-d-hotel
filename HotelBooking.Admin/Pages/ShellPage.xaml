@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="HotelBooking_Admin.Pages.ShellPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Loaded="Page_Loaded">
+
+    <!-- Menu latéral Fluent : une section par écran du back-office -->
+    <NavigationView x:Name="NavView"
+                    PaneDisplayMode="Left"
+                    OpenPaneLength="248"
+                    IsBackButtonVisible="Collapsed"
+                    IsSettingsVisible="False"
+                    IsTitleBarAutoPaddingEnabled="False"
+                    SelectionChanged="NavView_SelectionChanged"
+                    ItemInvoked="NavView_ItemInvoked">
+
+        <NavigationView.MenuItems>
+            <NavigationViewItem Content="Tableau de bord" Tag="dashboard">
+                <NavigationViewItem.Icon><FontIcon Glyph="&#xE80F;" /></NavigationViewItem.Icon>
+            </NavigationViewItem>
+            <NavigationViewItem Content="Réservations" Tag="bookings">
+                <NavigationViewItem.Icon><FontIcon Glyph="&#xE787;" /></NavigationViewItem.Icon>
+            </NavigationViewItem>
+            <NavigationViewItem Content="Paiements" Tag="payments">
+                <NavigationViewItem.Icon><FontIcon Glyph="&#xE8C7;" /></NavigationViewItem.Icon>
+            </NavigationViewItem>
+            <NavigationViewItemSeparator />
+            <NavigationViewItem Content="Clients" Tag="clients">
+                <NavigationViewItem.Icon><FontIcon Glyph="&#xE716;" /></NavigationViewItem.Icon>
+            </NavigationViewItem>
+            <NavigationViewItem Content="Chambres" Tag="rooms">
+                <NavigationViewItem.Icon><FontIcon Glyph="&#xE192;" /></NavigationViewItem.Icon>
+            </NavigationViewItem>
+            <NavigationViewItem Content="Types de chambre" Tag="roomtypes">
+                <NavigationViewItem.Icon><FontIcon Glyph="&#xE1CB;" /></NavigationViewItem.Icon>
+            </NavigationViewItem>
+            <NavigationViewItem x:Name="StaffItem" Content="Employés" Tag="staff">
+                <NavigationViewItem.Icon><FontIcon Glyph="&#xE77B;" /></NavigationViewItem.Icon>
+            </NavigationViewItem>
+        </NavigationView.MenuItems>
+
+        <!-- Actions en bas du menu : elles ne changent pas de page (SelectsOnInvoked = False) -->
+        <NavigationView.FooterMenuItems>
+            <NavigationViewItem x:Name="ThemeItem" Content="Thème clair / sombre" Tag="theme" SelectsOnInvoked="False">
+                <NavigationViewItem.Icon><FontIcon Glyph="&#xE790;" /></NavigationViewItem.Icon>
+            </NavigationViewItem>
+            <NavigationViewItem x:Name="LogoutItem" Content="Se déconnecter" Tag="logout" SelectsOnInvoked="False">
+                <NavigationViewItem.Icon><FontIcon Glyph="&#xF3B1;" /></NavigationViewItem.Icon>
+            </NavigationViewItem>
+        </NavigationView.FooterMenuItems>
+
+        <!-- Les pages s'affichent ici avec une transition d'entrée douce -->
+        <Frame x:Name="ContentFrame" Background="{ThemeResource PageBackgroundBrush}">
+            <Frame.ContentTransitions>
+                <TransitionCollection>
+                    <NavigationThemeTransition>
+                        <NavigationThemeTransition.DefaultNavigationTransitionInfo>
+                            <EntranceNavigationTransitionInfo />
+                        </NavigationThemeTransition.DefaultNavigationTransitionInfo>
+                    </NavigationThemeTransition>
+                </TransitionCollection>
+            </Frame.ContentTransitions>
+        </Frame>
+    </NavigationView>
+</Page>

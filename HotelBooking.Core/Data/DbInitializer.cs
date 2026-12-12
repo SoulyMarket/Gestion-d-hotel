@@ -25,7 +25,7 @@ public static class DbInitializer
             logger.LogCritical(ex, "Connexion à la base MySQL impossible");
             throw new InvalidOperationException(
                 "Impossible de se connecter à la base MySQL « hotel_booking ». Vérifiez que MySQL est démarré, " +
-                "que la base existe et que la chaîne de connexion (user-secrets) est correcte. Détail : " + ex.Message, ex);
+                "que la base existe et que la chaîne de connexion (user-secrets) est correcte. Détail : " + ex.GetBaseException().Message, ex);
         }
 
         if (!await db.Users.AnyAsync())
