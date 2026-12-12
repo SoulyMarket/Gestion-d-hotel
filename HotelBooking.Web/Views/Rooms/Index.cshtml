@@ -2,6 +2,9 @@
 @{
     ViewData["Title"] = "Nos chambres";
     var s = Model.Search;
+    var typeOptions = new List<(string Value, string Text)> { ("", "Tous les types") };
+    typeOptions.AddRange(Model.AllTypes.Select(t => (t.Id.ToString(), t.Name)));
+    var sortOptions = new List<(string Value, string Text)> { ("prix", "Prix croissant"), ("prix-desc", "Prix décroissant") };
     var init = new { checkIn = s.CheckIn?.ToString("yyyy-MM-dd") ?? "", checkOut = s.CheckOut?.ToString("yyyy-MM-dd") ?? "" };
 }
 
@@ -21,24 +24,9 @@
         <div class="relative grid gap-4 sm:grid-cols-2 lg:grid-cols-5 lg:items-end" x-data='stayDates(@Json.Serialize(init))'
              x-on:click.outside="close()" x-on:keydown.escape="close()">
             @await Html.PartialAsync("_DateRange", ("f", false))
-            @await Html.PartialAsync("_Stepper", ("f-p", s.Guests, 5))
-            <div>
-                <label for="f-type" class="label">Type de chambre</label>
-                <select id="f-type" name="type" class="input">
-                    <option value="">Tous les types</option>
-                    @foreach (var t in Model.AllTypes)
-                    {
-                        <option value="@t.Id" selected="@(s.TypeId == t.Id)">@t.Name</option>
-                    }
-                </select>
-            </div>
-            <div>
-                <label for="f-tri" class="label">Trier par</label>
-                <select id="f-tri" name="tri" class="input">
-                    <option value="prix" selected="@(s.Sort != "prix-desc")">Prix croissant</option>
-                    <option value="prix-desc" selected="@(s.Sort == "prix-desc")">Prix décroissant</option>
-                </select>
-            </div>
+            @await Html.PartialAsync("_Stepper", ("f-p", s.Guests, 5, "personnes"))
+            @await Html.PartialAsync("_Dropdown", ("f-type", "type", "Type de chambre", s.TypeId?.ToString() ?? "", typeOptions))
+            @await Html.PartialAsync("_Dropdown", ("f-tri", "tri", "Trier par", s.Sort == "prix-desc" ? "prix-desc" : "prix", sortOptions))
         </div>
         <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
             <label class="flex min-h-11 cursor-pointer items-center gap-2.5 text-base">

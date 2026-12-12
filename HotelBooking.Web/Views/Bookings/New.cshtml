@@ -60,13 +60,7 @@
                 <div asp-validation-summary="ModelOnly" class="rounded-xl border border-red-300 bg-red-50 px-4 py-3 font-semibold text-red-900" role="alert"></div>
 
                 <div>
-                    <label for="Guests" class="label">Nombre de personnes</label>
-                    <select id="Guests" name="Guests" class="input">
-                        @for (var i = 1; i <= t.Capacity; i++)
-                        {
-                            <option value="@i" selected="@(Model.Guests == i)">@i @(i == 1 ? "personne" : "personnes")</option>
-                        }
-                    </select>
+                    @await Html.PartialAsync("_Stepper", ("g", Math.Min(Model.Guests, t.Capacity), t.Capacity, "Guests"))
                     <span asp-validation-for="Guests" class="field-error"></span>
                 </div>
                 <div>

@@ -1,18 +1,17 @@
-@* Compteur de personnes (− / +). Modèle : (préfixe d'identifiants, valeur initiale, maximum). Envoie le champ "personnes". *@
-@model (string Prefix, int Value, int Max)
+@* Compteur de personnes (− / +). Modèle : (préfixe d'identifiants, valeur initiale, maximum, nom du champ envoyé). *@
+@model (string Prefix, int Value, int Max, string Name)
 
 <div x-data="stepper(@Model.Value, 1, @Model.Max)">
     <span class="label" id="@(Model.Prefix)-label">Personnes</span>
-    <div class="input flex h-12 items-center justify-between !py-0" role="group" aria-labelledby="@(Model.Prefix)-label">
+    <div class="input flex h-12 items-center justify-between gap-1 !px-2 !py-0" role="group" aria-labelledby="@(Model.Prefix)-label">
         <button type="button" x-on:click="change(-1)" x-bind:disabled="value <= min" aria-label="Une personne de moins"
                 class="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-petrol/25 text-lg font-semibold leading-none text-petrol transition hover:bg-petrol hover:text-white disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-petrol">−</button>
-        <span class="flex items-center gap-1.5" aria-live="polite">
-            @Icons.Svg("users", "h-5 w-5 text-petrol")
+        <span class="flex items-center gap-1.5 whitespace-nowrap" aria-live="polite">
             <span class="font-semibold" x-text="value"></span>
             <span x-text="value > 1 ? 'personnes' : 'personne'"></span>
         </span>
         <button type="button" x-on:click="change(1)" x-bind:disabled="value >= max" aria-label="Une personne de plus"
                 class="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-petrol/25 text-lg font-semibold leading-none text-petrol transition hover:bg-petrol hover:text-white disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-petrol">+</button>
-        <input type="hidden" name="personnes" value="@Model.Value" x-ref="field" x-bind:value="value" />
+        <input type="hidden" name="@Model.Name" value="@Model.Value" x-ref="field" x-bind:value="value" />
     </div>
 </div>

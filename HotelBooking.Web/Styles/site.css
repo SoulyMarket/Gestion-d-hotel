@@ -71,21 +71,7 @@
 @utility badge-cancelled { @apply badge bg-red-100 text-red-900; }
 @utility badge-done { @apply badge bg-slate-200 text-slate-800; }
 
-/* Listes déroulantes : flèche aux couleurs du site à la place de celle du navigateur */
-select.input {
-  appearance: none;
-  -webkit-appearance: none;
-  cursor: pointer;
-  padding-right: 2.75rem;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E3B4A' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
-  background-repeat: no-repeat;
-  background-position: right 0.95rem center;
-  background-size: 1.1rem;
-}
-select.input:hover { border-color: color-mix(in srgb, var(--color-petrol) 40%, transparent); }
-select.input option { color: var(--color-ink); background: #fff; }
-
-/* Champs "bouton" (dates) : même retour visuel que les autres champs */
+/* Champs "bouton" (dates, listes déroulantes personnalisées) : même retour visuel que les autres champs */
 button.input:hover { border-color: color-mix(in srgb, var(--color-petrol) 40%, transparent); }
 button.input[aria-expanded="true"] { border-color: var(--color-petrol-light); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-petrol-light) 30%, transparent); }
 

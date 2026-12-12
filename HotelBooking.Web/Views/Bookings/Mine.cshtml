@@ -2,6 +2,14 @@
 @{
     ViewData["Title"] = "Mes réservations";
     var fr = new System.Globalization.CultureInfo("fr-FR");
+    var statusOptions = new List<(string Value, string Text)> { ("", "Tous") };
+    statusOptions.AddRange(Enum.GetValues<BookingStatus>().Select(st => (st.ToString(), st.ToFrench())));
+    var periodOptions = new List<(string Value, string Text)> { ("", "Toutes"), ("avenir", "À venir"), ("passees", "Passées") };
+    var sortOptions = new List<(string Value, string Text)>
+    {
+        ("arrivee-desc", "Arrivée (récentes)"), ("arrivee-asc", "Arrivée (anciennes)"),
+        ("prix-desc", "Prix décroissant"), ("prix-asc", "Prix croissant")
+    };
     var hasFilter = !string.IsNullOrWhiteSpace(Model.Search) || Model.Status.HasValue || Model.Period != "";
 }
 
@@ -13,38 +21,14 @@
 </section>
 
 <div class="container-page py-10">
-    <form method="get" action="/mes-reservations" class="card grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1.4fr_auto] lg:items-end">
+    <form method="get" action="/mes-reservations" class="card relative z-30 grid gap-4 !overflow-visible p-5 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1.4fr_auto] lg:items-end">
         <div>
             <label for="q" class="label">Rechercher</label>
-            <input id="q" name="q" type="search" value="@Model.Search" class="input" placeholder="Référence, numéro de chambre…" />
+            <input id="q" name="q" type="search" value="@Model.Search" class="input" placeholder="Référence, chambre…" />
         </div>
-        <div>
-            <label for="statut" class="label">Statut</label>
-            <select id="statut" name="statut" class="input">
-                <option value="">Tous</option>
-                @foreach (var st in Enum.GetValues<BookingStatus>())
-                {
-                    <option value="@st" selected="@(Model.Status == st)">@st.ToFrench()</option>
-                }
-            </select>
-        </div>
-        <div>
-            <label for="periode" class="label">Période</label>
-            <select id="periode" name="periode" class="input">
-                <option value="" selected="@(Model.Period == "")">Toutes</option>
-                <option value="avenir" selected="@(Model.Period == "avenir")">À venir</option>
-                <option value="passees" selected="@(Model.Period == "passees")">Passées</option>
-            </select>
-        </div>
-        <div>
-            <label for="tri" class="label">Trier par</label>
-            <select id="tri" name="tri" class="input">
-                <option value="arrivee-desc" selected="@(Model.Sort == "arrivee-desc")">Arrivée (récentes)</option>
-                <option value="arrivee-asc" selected="@(Model.Sort == "arrivee-asc")">Arrivée (anciennes)</option>
-                <option value="prix-desc" selected="@(Model.Sort == "prix-desc")">Prix décroissant</option>
-                <option value="prix-asc" selected="@(Model.Sort == "prix-asc")">Prix croissant</option>
-            </select>
-        </div>
+        @await Html.PartialAsync("_Dropdown", ("statut", "statut", "Statut", Model.Status?.ToString() ?? "", statusOptions))
+        @await Html.PartialAsync("_Dropdown", ("periode", "periode", "Période", Model.Period, periodOptions))
+        @await Html.PartialAsync("_Dropdown", ("tri", "tri", "Trier par", Model.Sort, sortOptions))
         <button type="submit" class="btn-primary">@Icons.Svg("search", "h-5 w-5") Filtrer</button>
     </form>
 

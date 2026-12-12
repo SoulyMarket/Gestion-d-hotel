@@ -1,0 +1,41 @@
+@* Liste déroulante personnalisée. Modèle : (id, nom du champ envoyé, libellé, valeur actuelle, options valeur/texte). *@
+@model (string Id, string Name, string Label, string Value, List<(string Value, string Text)> Options)
+@{
+    var config = Json.Serialize(new
+    {
+        value = Model.Value ?? "",
+        options = Model.Options.Select(o => new { value = o.Value, text = o.Text })
+    });
+}
+
+<div class="relative" x-data='dropdown(@config)' x-on:click.outside="close()" x-on:keydown.escape="close()">
+    <span class="label" id="@(Model.Id)-label">@Model.Label</span>
+
+    <button type="button" id="@Model.Id" x-ref="button"
+            class="input flex h-12 items-center justify-between gap-3 text-left"
+            aria-haspopup="listbox" x-bind:aria-expanded="open" aria-labelledby="@(Model.Id)-label @Model.Id"
+            x-on:click="toggle()"
+            x-on:keydown.arrow-down.prevent="move(1)" x-on:keydown.arrow-up.prevent="move(-1)"
+            x-on:keydown.home.prevent="jump(0)" x-on:keydown.end.prevent="jump(-1)"
+            x-on:keydown.enter.prevent="onEnter()" x-on:keydown.space.prevent="onEnter()"
+            x-on:keydown.tab="close()">
+        <span class="truncate" x-text="label"></span>
+        <span class="shrink-0 text-petrol transition-transform duration-200" x-bind:class="open ? 'rotate-180' : ''">@Icons.Svg("chevron-down", "h-5 w-5")</span>
+    </button>
+    <input type="hidden" name="@Model.Name" value="@Model.Value" x-ref="field" x-bind:value="value" />
+
+    <ul x-show="open" x-cloak x-ref="list" role="listbox" tabindex="-1" x-bind:aria-activedescendant="active >= 0 ? '@(Model.Id)-opt-' + active : ''"
+        x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0"
+        x-transition:leave="transition ease-in duration-100" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
+        class="absolute left-0 top-full z-40 mt-2 max-h-72 w-full min-w-[12rem] overflow-auto rounded-2xl border border-sand-dark bg-white p-1.5 text-ink shadow-2xl shadow-petrol/20">
+        <template x-for="(option, i) in options" x-bind:key="option.value + '-' + i">
+            <li role="option" x-bind:id="'@(Model.Id)-opt-' + i" x-bind:data-index="i" x-bind:aria-selected="option.value === value"
+                x-on:click="choose(i)" x-on:mouseenter="active = i"
+                class="flex min-h-10 cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-base transition-colors"
+                x-bind:class="[active === i ? 'bg-sand-dark/70' : '', option.value === value ? 'font-semibold text-petrol' : '']">
+                <span x-text="option.text"></span>
+                <svg x-show="option.value === value" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5 shrink-0 text-gold-dark" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+            </li>
+        </template>
+    </ul>
+</div>

@@ -154,6 +154,59 @@ document.addEventListener("alpine:init", () => {
     },
   }));
 
+  /**
+   * Liste déroulante personnalisée (remplace <select>) : même rendu que le calendrier, au clavier comme à la souris.
+   * La valeur choisie est envoyée par un champ caché ; un événement "change" prévient le formulaire parent.
+   */
+  Alpine.data("dropdown", (init = {}) => ({
+    value: init.value ?? "",
+    options: init.options ?? [],
+    open: false,
+    active: -1,
+
+    get label() {
+      const current = this.options.find((o) => o.value === this.value) ?? this.options[0];
+      return current ? current.text : "";
+    },
+    toggle() {
+      this.open ? this.close() : this.show();
+    },
+    show() {
+      this.open = true;
+      this.active = Math.max(0, this.options.findIndex((o) => o.value === this.value));
+      this.$nextTick(() => this.scrollToActive());
+    },
+    close() {
+      this.open = false;
+    },
+    move(delta) {
+      if (!this.open) return this.show();
+      const n = this.options.length;
+      this.active = (this.active + delta + n) % n;
+      this.scrollToActive();
+    },
+    jump(index) {
+      if (!this.open) return this.show();
+      this.active = index < 0 ? this.options.length - 1 : index;
+      this.scrollToActive();
+    },
+    scrollToActive() {
+      this.$refs.list?.querySelector(`[data-index="${this.active}"]`)?.scrollIntoView({ block: "nearest" });
+    },
+    choose(index) {
+      const option = this.options[index];
+      if (!option) return;
+      const changed = option.value !== this.value;
+      this.value = option.value;
+      this.close();
+      this.$refs.button.focus();
+      if (changed) this.$nextTick(() => this.$refs.field.dispatchEvent(new Event("change", { bubbles: true })));
+    },
+    onEnter() {
+      this.open ? this.choose(this.active) : this.show();
+    },
+  }));
+
   /** Compteur de personnes (− / +) : remplace une liste déroulante pour un petit nombre. */
   Alpine.data("stepper", (value = 2, min = 1, max = 5) => ({
     value,

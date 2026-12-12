@@ -9,7 +9,7 @@
       x-on:click.outside="close()" x-on:keydown.escape="close()" x-on:submit="submitCheck($event)">
 
     @await Html.PartialAsync("_DateRange", ("s", false))
-    @await Html.PartialAsync("_Stepper", ("s-p", Model.Guests, 5))
+    @await Html.PartialAsync("_Stepper", ("s-p", Model.Guests, 5, "personnes"))
 
     <button type="submit" class="btn-gold w-full sm:col-span-2 lg:col-span-1">
         @Icons.Svg("search", "h-5 w-5") Rechercher
