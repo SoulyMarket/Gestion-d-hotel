@@ -39,6 +39,8 @@ dotnet user-secrets set "ConnectionStrings:HotelBooking" "Server=localhost;Port=
 
 **MariaDB (XAMPP) :** indiquez aussi la version du serveur (visible dans phpMyAdmin) :
 
+
+
 ```powershell
 dotnet user-secrets set "Database:ServerVersion" "10.4.32-mariadb" --project HotelBooking.Core
 ```
