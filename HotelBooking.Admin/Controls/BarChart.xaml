@@ -20,5 +20,7 @@
     </UserControl.Resources>
 
     <!-- Les colonnes sont ajoutées par le code (SetData) -->
+        <!-- Les colonnes sont ajoutées par le code (SetData) -->
+
     <Grid x:Name="Root" MinHeight="190" />
 </UserControl>

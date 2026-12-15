@@ -45,7 +45,7 @@ dotnet user-secrets set "Database:ServerVersion" "10.4.32-mariadb" --project Hot
 
 Pour MySQL 8, la valeur par défaut (`8.0.36-mysql`) convient.
 
-### 3. (Facultatif) Envoi réel des e-mails
+### 3. (Facultatif) Envoi réel des emails
 
 Tant que `Smtp:Host` est vide, les e-mails sont **simulés** : le message (sujet, destinataire, pièces jointes) est écrit dans le fichier de logs, et tout le reste fonctionne. Pour un vrai envoi (exemple Gmail avec un *mot de passe d'application*) :
 
